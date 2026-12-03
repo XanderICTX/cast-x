@@ -517,6 +517,7 @@
   .editModeBtn.active{ background:rgba(0,183,168,.18); border-color:var(--accent); color:var(--text); }
   .cloudSignInBtn{ margin-left:auto; padding:6px 12px; border-radius:20px; border:1px solid var(--border-strong); background:rgba(255,255,255,.04); color:var(--text-dim); font-size:.78em; font-weight:600; cursor:pointer; white-space:nowrap; }
   .cloudSignInBtn.active{ background:rgba(120,220,150,.14); border-color:rgba(120,220,150,.4); color:#8fe6a8; }
+  
   #editModeBtn{ margin-left:0; }
   .cloudSyncStatus{ font-size:.72em; font-weight:600; color:var(--text-dim); white-space:nowrap; }
   .cloudSyncStatus.err{ color:#e88; }
@@ -563,6 +564,16 @@
     .card{padding:16px 14px;margin-bottom:14px;}
   }
   @media print{ body{padding-left:0 !important;} }
+  /* ----- PDF export (desktop build): print only the page or the single gameplan that was chosen ----- */
+  @page{ size:A4; margin:12mm; }
+  .exportbar{display:flex;justify-content:flex-end;margin:0 0 10px;}
+  .exportPdfBtn,.gpPdfBtn{font-size:12px;padding:6px 12px;}
+  @media print{
+    body.printonly .panel:not(.printtarget){display:none !important;}
+    body.printonly .panel.printtarget{display:block !important;page-break-before:avoid !important;}
+    body.printonly .exportbar, body.printonly .gpPdfBtn, body.printonly .cardToggleBtn, body.printonly .gpCompleteWrap{display:none !important;}
+    body.printonecard .printhide{display:none !important;}
+  }
 
   /* ----- pass 2: dashboard hub + global search dropdown ----- */
   .hubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:6px 0 22px;}
@@ -623,7 +634,7 @@
     <div>
       <h1>CAST-<span>X</span></h1>
       <div class="subhead">Field reference &middot; Xander</div>
-      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 23 Nov 2026</div>
+      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 03 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -718,7 +729,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 23 Nov 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 03 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -966,6 +977,7 @@
   </section>
 
   <section class="panel" id="panel-freshwater">
+    
     <div class="subtabs" id="freshSubtabs">
       <div class="subtab active" data-subtab="spinning">Spinning</div><div class="subtab" data-subtab="baitcaster">Baitcasters</div><div class="subtab" data-subtab="travel">Travel</div><div class="subtab" data-subtab="fly">Fly</div>
     </div>
@@ -8480,6 +8492,7 @@
 
   <section class="panel" id="panel-saltwater">
     
+    
   <div class="card searchable rodcard collapsed" data-rodtype="saltwater">
     <div class="cardhead">
       <span class="badge">SYS1</span>
@@ -8728,6 +8741,7 @@
   </section>
 
   <section class="panel" id="panel-lures">
+    
     <div class="caughtBar" id="caughtBar">
       <span class="caughtSummary" id="caughtSummary"></span>
       <span class="caughtFilters"><button class="caughtFilterBtn active" data-cfilter="all">All</button><button class="caughtFilterBtn" data-cfilter="caught">&#10003; Caught fish</button><button class="caughtFilterBtn" data-cfilter="not">Not caught yet</button></span>
@@ -10817,6 +10831,7 @@
   </section>
 
   <section class="panel" id="panel-grabgo">
+    
     <div class="sectiontitle" style="margin-top:0;">Grab &amp; Go Combos — Pack in the Morning, Not on the Water</div>
     <div class="card"><div class="tagline">Usually two rods per trip, chosen for contrasting techniques so you're not lugging the whole arsenal — plus three "flagship" 3-rod presets below for when three genuinely non-overlapping jobs (search, finesse, power/specialist) covers the day better than two. Pick your method first — fly (The Fly Day) or spin/baitcast (everything else below) — then pick a combo the night before, pack its lure list, go. Rotate through them over multiple trips rather than defaulting to the same pair every time. Tap a card to open it. The Specialty Combos section near the end is different on purpose — those aren't about maximizing coverage, they're built around comparing gear or a short seasonal window. On colour: treat each lure list as a starting selection, not a rule — carry the spread listed, lean on whichever has the most visible accent or flash first, and let the fish on the day decide the rest. On TB1: it's the same blank as B2, just broken down into 4 pieces — treat it as a full swap-in for B2 in any combo below, any day you'd rather grab the more compact rod, not only when you're actually travelling. Reach for it on a normal weekday session as easily as a trip away.</div></div>
     <div class="sectiontitle" style="margin-top:0;">Go-To Combos — Reach For These First</div>
@@ -11739,6 +11754,7 @@
   </section>
 
   <section class="panel" id="panel-gameplan">
+    
     <div class="sectiontitle" id="gp_formTitle">Build a Gameplan</div>
     <div class="card">
       <div class="tagline">Put together a plan for a trip, a day on the water, or a competition. Add a setup, then pick which lures/flies and gear to bring for it.</div>
@@ -11829,6 +11845,7 @@
   </section>
 
   <section class="panel" id="panel-pack">
+    
     <div class="sectiontitle" style="margin-top:0;">Pre-Trip Packing Checklist</div>
     <div class="card"><div class="tagline">Tick every rod going on this trip, then Generate — pulls together the rod + reel, which rod tube or case it travels in, and which tackle boxes actually carry lures tagged for it (the same rod-code tags used everywhere else in the app), so nothing gets left behind on the shelf.</div></div>
     <div class="card">
@@ -12192,6 +12209,7 @@
       <div class="modalbtns">
         <button class="btn" id="exportBackup">Export backup</button>
         <label class="btn btnGhost" style="cursor:pointer;">Import backup<input type="file" accept="application/json" id="importBackupFile" style="display:none;"></label>
+        
       </div>
     </div>
     <div class="sectiontitle">About This Arsenal</div>
@@ -15333,6 +15351,58 @@
     setTimeout(function(){ window.print(); document.body.classList.remove('printmode'); }, 150);
   });
 
+  // ---------------- PDF EXPORT OF ONE PAGE OR ONE GAMEPLAN (desktop build) ----------------
+  // Opens everything folded in that page, hides every other page (and, for a single gameplan, every
+  // other card), then prints. In the app window choose "Save as PDF" as the printer. All temporary
+  // classes are removed again afterwards, so the screen is exactly as it was.
+  var CASTX_DESKTOP = false;
+  function pdfPrint(panelId, card){
+    var panel = document.getElementById(panelId);
+    if(!panel) return;
+    var hc = Array.prototype.slice.call(document.querySelectorAll('.headCollapsed'));
+    var hh = Array.prototype.slice.call(document.querySelectorAll('.headHidden'));
+    var dets = Array.prototype.slice.call(document.querySelectorAll('details'));
+    var detOpen = dets.map(function(d){ return d.open; });
+    var cols = Array.prototype.slice.call(document.querySelectorAll('.card.collapsed'));
+    var hidden = [];
+    var finished = false;
+    function finish(){
+      if(finished) return;
+      finished = true;
+      hc.forEach(function(n){ n.classList.add('headCollapsed'); });
+      hh.forEach(function(n){ n.classList.add('headHidden'); });
+      dets.forEach(function(d, i){ d.open = detOpen[i]; });
+      cols.forEach(function(c){ c.classList.add('collapsed'); });
+      hidden.forEach(function(n){ n.classList.remove('printhide'); });
+      panel.classList.remove('printtarget');
+      document.body.classList.remove('printmode', 'printonly', 'printonecard');
+      window.removeEventListener('afterprint', finish);
+    }
+    hc.forEach(function(n){ n.classList.remove('headCollapsed'); });
+    hh.forEach(function(n){ n.classList.remove('headHidden'); });
+    dets.forEach(function(d){ d.open = true; });
+    cols.forEach(function(c){ c.classList.remove('collapsed'); });
+    document.body.classList.add('printmode', 'printonly');
+    panel.classList.add('printtarget');
+    if(card){
+      for(var n = card; n && n !== panel; n = n.parentElement){
+        Array.prototype.slice.call(n.parentElement.children).forEach(function(sib){
+          if(sib !== n){ sib.classList.add('printhide'); hidden.push(sib); }
+        });
+      }
+      document.body.classList.add('printonecard');
+    }
+    window.addEventListener('afterprint', finish);
+    setTimeout(function(){ window.print(); finish(); }, 200);
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.exportPdfBtn, .gpPdfBtn') : null;
+    if(!b) return;
+    if(b.classList.contains('exportPdfBtn')){ pdfPrint(b.getAttribute('data-panel'), null); return; }
+    e.stopPropagation();
+    pdfPrint('panel-gameplan', b.closest('.gameplancard'));
+  });
+
   // ---------------- GAMEPLAN ----------------
   var ALL_RODS_FOR_PLAN = [
     {code:'TS2',name:'TS2 — Okuma LRF Gen 2 (Dual-Tip)'},{code:'S1',name:'S1 — Sensation Bream Supreme'},{code:'S2',name:'S2 — Berkley Lightning Rod'},
@@ -15515,6 +15585,7 @@
     return '<div class="card searchable gameplancard collapsed' + (isDone ? ' gpDone' : '') + '">' +
       '<div class="cardhead">' +
         '<div><div class="cardtitle">' + escHtml(plan.name) + '</div><div class="cardsub">' + escHtml(plan.type) + (plan.date?(' &middot; '+escHtml(plan.date)):'') + '</div></div>' +
+        (CASTX_DESKTOP ? '<button class="btn btnGhost gpPdfBtn" type="button" title="Save this gameplan as a PDF">PDF</button>' : '') +
         '<label class="gpCompleteWrap" title="Tick once this gameplan has actually been fished"><input type="checkbox" class="gpCompleteCheckbox" data-planid="' + plan.id + '"' + (isDone ? ' checked' : '') + '> Completed</label>' +
         '<button class="cardToggleBtn" title="Expand / collapse">&#8964;</button>' +
       '</div>' +
@@ -16047,6 +16118,73 @@
         {id:'note_xfscout_template', text:"SPOT TEMPLATE - Spot (name or landmark) / Time / Wind and light / Depth / Cover or structure / Bait and rig / Bites or fish / Size / Verdict (come back on comp day: yes or no)."},
         {id:'note_xfscout_rules', text:"HOW TO RUN IT - cover water, not rigs. Move after 5 to 10 minutes of nothing. Pick one rig per spot and change one thing at a time. Try a couple of worms from the kit, floating against sinking in the same spot, but do not work through the whole bag. Note every bite, miss and follow, even without a fish."}
       ].concat(finesseNotes('scout', []))
+    };
+  }
+  // Aqua Paradisimo, December 2026: a relaxed weekend with the daughter and the long birthday weekend.
+  // DRAFTS for the owner to give feedback on. No double quotes, backslashes, backticks or dollar-brace in the text.
+  function buildAquaDaughterSeedPlan(){
+    return {
+      id: 'aqua_daughter_2026-12-05',
+      name: 'Aqua - Fun Weekend with Daughter (DRAFT)',
+      date: '2026-12-05',
+      type: 'Day trip',
+      conditions: "DRAFT for feedback. Relaxed fun at Aqua Paradisimo with your daughter, nothing serious. Two rods only: S3 (spinning, open-water and light finesse) and B6 (casting, moving baits and moderate cover). Rods are not final: you are playing with the options and will confirm. Alternatives if you swap: S7 (light finesse, untested), S5 (tight spots, untested), B7 (crankbaits and topwater). On 30 Aug at Aqua the bass were small and the finesse soft plastics beat the reaction baits, so start soft and add moving baits for the first and last light. Date is a target (Sat 5 Dec), move it if you fish another day.",
+      setups: [
+        { code:'S3', gear:gearFor('S3',["Leader is 8.36lb Kingfisher fluoro on 15lb braid: check the FG knot before you start. Drag about 3lb.","Net, pliers, a small snack box so it stays fun."]), f1spool:'floating', lures: [
+          "1. FINESSE FIRST - weightless Stumpi (9.0g) or Yum 3 inch Dinger (2.8-3.0g) wacky, or a Neko with a nail weight. Let it fall on a slack line beside cover.",
+          "2. DROP-SHOT - McCrawley (6.8g) on a 1/0 drop-shot hook with a 3.7g or 5.2g weight, shake it in place near the bottom.",
+          "3. SEARCH - Sensation Mini Trap (9.65g) or Bass Hunter Twitch Minnow (9g), steady with small pauses.",
+          "4. SPINNERBAIT - Booyah Pond Magic Heavy (9.7g) along banks and cover, good first thing and late."
+        ]},
+        { code:'B6', gear:gearFor('B6',["Leader 14lb Mastiff Nanoarmour on 30lb braid: check the FG knot. Drag 2.5-3lb. Lure rating is an estimate (about 10-18g), so see how it loads.","Net, pliers, scale."]), f1spool:'floating', lures: [
+          "1. SPINNERBAIT or BUZZ - Booyah Pond Magic Heavy (9.7g) or Booyah Buzz 1/2oz (14.2g), best at first and last light.",
+          "2. CHATTERBAIT - Z-Man Jack Hammer or Mo-Do Baby Jack Hammer 3/8oz (10.6g), steady or rip it free of weed and let it fall.",
+          "3. SWIM JIG - Googan Grass Hero 3/8oz (10.6g) along weed edges.",
+          "4. TEXAS - a worm or craw on a 7g bullet weight (Sensation Worm Brass 1/4oz) with a 3/0 or 4/0 EWG, cast at cover and hop it.",
+          "5. FROG - Sensation Hollow Frog (13.3g) over weed and pads if there is any."
+        ]}
+      ],
+      notes: [
+        {id:'note_aqd_fun', text:"KEEP IT FUN - let your daughter pick a bait or a rod for a few casts, change spots when it gets slow, and finish while she is still enjoying it. Nothing to prove on this one."},
+        {id:'note_aqd_options', text:"OPTIONS TO SWAP IN (your call tomorrow): S7 for very light finesse near the bank (1.8-8.9g, first field trip), S5 for tight spots under branches (2-14g, first field trip), B7 for crankbaits and topwater walkers (7-28g, slow 5.4:1 reel). Tell me which rods you settle on and I will update this plan."},
+        {id:'note_aqd_log', text:"LOG - note each fish (rod, bait, rig, spot, time) in the Lures tab and add a short debrief note here afterwards. Tick the fish button for every bait that catches."},
+        {id:'note_aqd_checks', text:"BEFORE YOU GO - check access, any rules or permit for Aqua, licences, weather and wind. Sunscreen, water and snacks, a net and pliers."}
+      ]
+    };
+  }
+  function buildAquaBirthdaySeedPlan(){
+    function pack(code, extra){ return gearFor(code, extra || []); }
+    return {
+      id: 'aqua_birthday_2026-12-11',
+      name: 'Aqua - Birthday Weekend Fri 12:00 to Mon 10:00 (DRAFT)',
+      date: '2026-12-11',
+      type: 'Multi-day trip',
+      conditions: "DRAFT for feedback. Birthday weekend fishing the whole weekend at Aqua Paradisimo, from Friday 11 Dec at 12:00 to Monday 14 Dec at 10:00. Taking all the spinning rods and baitcasters to test and have fun; the travel rods (TS1, TS2, TB1) and the fly and tenkara rods stay at home. The goal is relaxed testing: first outings for the untested rods and the new baits, plus finding what the bass want. Remember what you learned on 13 Nov at X-Factor: bass chasing and not committing means change the speed, pause, and change size and profile. Rods and baits below are suggestions: tell me what to change.",
+      setups: [
+        { code:'S1', gear:pack('S1',["Leader 4lb fluoro on 10lb braid, drag about 1.0-1.5lb."]), f1spool:'floating', lures: ["Bare Trout Magnet grub (0.84g) and Rotary Spinner No.1 or No.2 for kurper and small fish off the bank.","Tiny jigs and small spinners for sub-gram finesse."]},
+        { code:'S2', gear:pack('S2',["Leader 6lb fluoro, drag about 2lb."]), f1spool:'floating', lures: ["1/16oz Fin Spin or Crappie Magnet, small inline spinners.","Mini cranks and small jerkbaits (1.8-10.6g)."]},
+        { code:'S3', gear:pack('S3',["Leader 8.36lb Kingfisher fluoro, drag about 3lb."]), f1spool:'floating', lures: ["Finesse worms: weightless Stumpi, wacky Dinger, Neko, drop-shot McCrawley.","Sensation Mini Trap, Twitch Minnow, Booyah Pond Magic Heavy (9.7g)."]},
+        { code:'S4', gear:pack('S4',["Leader 14lb Mastiff Nanoarmour on 20lb braid, drag about 2.5lb."]), f1spool:'floating', lures: ["Jigs and trailers 13-21g, chatterbaits, swim jigs, squarebills.","Heavier Texas rigs and a heavy wacky around thicker cover."]},
+        { code:'S5', gear:pack('S5',["FIRST FIELD TRIP. Braid is a placeholder spec (14lb on a rod rated 1-6lb): keep the drag very light."]), f1spool:'floating', lures: ["Weightless Dinger or Compact Paddle Tail (2.0-3.0g) skipped under overhangs.","Nedmonster on a 3/0 Ned head, and a bare McCrawley or Stumpi (6.8-9.0g) in tight gaps."]},
+        { code:'S6', gear:pack('S6',["Leader 10lb fluoro (check what is actually on the reel)."]), f1spool:'floating', lures: ["Neko, wacky, weightless Texas and drop-shot with Yamasenko, Fat Senko, Stumpi.","Storm WildEye swim grub and the Yamamoto Shad Shape Swimmer 3.2 inch on a 5.3-7g head."]},
+        { code:'S7', gear:pack('S7',["FIRST FIELD TRIP. 15lb braid, 6lb fluoro leader, drag about 1.5-2lb."]), f1spool:'floating', lures: ["Ned rig: Ned Senko-Floater or Slinko 3 inch on a 1/16oz head.","Weightless Yamasenko 4 inch on a 1/0 hook, small grubs, a wacky Dinger."]},
+        { code:'B1', gear:pack('B1',["Leader 14lb Mastiff Nanoarmour, drag about 2-2.5lb."]), f1spool:'floating', lures: ["Finesse jigs and trailers, weightless Stumpi, dock skipping.","Jerkbaits and small spinnerbaits (4-15g)."]},
+        { code:'B2', gear:pack('B2',["Leader 14lb Mastiff Nanoarmour on 30lb braid, drag about 2.5lb."]), f1spool:'floating', lures: ["Texas rigs, jigs and trailers, spinnerbaits.","Chatterbaits and squarebills (7-21g, best 9-13g)."]},
+        { code:'B3', gear:pack('B3',["Leader 14lb Mastiff Nanoarmour, drag 2.5-3lb."]), f1spool:'floating', lures: ["Berkley SquareBull, Mini Trap, finesse jig and trailer (7-17.7g).","Precision pitching to cover and jerkbaits."]},
+        { code:'B4', gear:pack('B4',["Heavy rod: only the heavy baits go on this one."]), f1spool:'floating', lures: ["Heavy jigs and big Texas rigs into thick cover.","Rapala Walk'n Roll 13 (28.67g) glide bait and big swimbaits."]},
+        { code:'B5', gear:pack('B5',["40lb braid, optional 20-25lb fluoro leader around mixed cover."]), f1spool:'floating', lures: ["Flipping and punching: flip jigs, Mag Draft Head, punch rigs.","Sensation Hollow Frog, Booyah Poppin Pad Crasher (15.5g), Magdraft 5IN swimbait."]},
+        { code:'B6', gear:pack('B6',["Lure rating is an estimate (about 10-18g), see how it loads. Drag 2.5-3lb."]), f1spool:'floating', lures: ["Spinnerbaits, Booyah Buzz 1/2oz, Z-Man Jack Hammer and Mo-Do Baby Jack Hammer.","Googan Grass Hero swim jig, Texas rig on a 7g bullet, Hollow Frog backup."]},
+        { code:'B7', gear:pack('B7',["Slow 5.4:1 Revo X: steady retrieves. 30lb braid with 30lb fluoro leader."]), f1spool:'floating', lures: ["Squarebills (SquareBull 12.6g), Mini Trap, mid-diving cranks.","Topwater: Sensation Torque, Walker 100, Popmax, Monster Pop 68 (7-28g)."]},
+        { code:'B8', gear:pack('B8',["FIRST FIELD TRIPS with the new baits. 30lb braid, 20lb fluoro leader."]), f1spool:'floating', lures: ["Texas worms and craws, jigs, Booyah Buzz.","Mo-Do Baby Jack Hammer, Dirty Jigs Finesse Jig and Compact Swim Jig (3/8oz)."]},
+        { code:'B9', gear:pack('B9',["Light BFS rod: 2-4g and up to 10.6g. Leader 8lb fluoro, 6lb in clear water."]), f1spool:'floating', lures: ["Ned rig, weightless Yum 3 inch Dinger wacky, small jigs on 1/16oz heads.","Low skips under cover and small crankbaits."]}
+      ],
+      notes: [
+        {id:'note_aqb_schedule', text:"SCHEDULE (draft) - FRIDAY 12:00: arrive, set up camp, rig only 2 or 3 rods (do not rig everything). Afternoon: easy baits, find the fish. Last light: topwater, buzz and spinnerbait. SATURDAY: first light topwater and moving baits, then work through the rods you want to test with one job each. SUNDAY: repeat what worked, test the second group. MONDAY: a short early session, pack and be out by 10:00."},
+        {id:'note_aqb_tests', text:"FIRST OUTINGS TO LOG - S5, S7, B8 and B9 are untested, and B6 has an estimated rating. Also try: Mo-Do Baby Jack Hammer, Dirty Jigs Finesse Jig and Compact Swim Jig, Yamamoto Slinko-Floater 5.5 inch, Yamamoto Shad Shape Swimmer 3.2 inch, Storm WildEye swim grub, Sensation Walker 100, Monster Pop 68, Z-Stick 115, Sebile Crankster MR, Damiki Devil Spook 110F, Booyah Blade, Bantam 85."},
+        {id:'note_aqb_rules', text:"HOW TO TEST - one rod, one bait, one change at a time. About 10 to 15 casts or 5 to 10 minutes per spot, then move. If bass follow and do not take it, slow down, pause, go smaller or change the profile. Note the bite, even without a fish."},
+        {id:'note_aqb_log', text:"LOG EVERY FISH - rod, bait, rig, spot, time and size, in the Lures tab and the catch log, and add a debrief note here each evening. Tick the fish button for every bait that catches."},
+        {id:'note_aqb_checks', text:"BEFORE YOU GO - confirm access and any rules or permit for a long stay at Aqua, licences, the weather and wind, and the camping and food plan. Spare leader spools, hooks, weights and trailer hooks."}
+      ]
     };
   }
   function buildXfCompSeedPlan(){
@@ -16670,6 +16808,29 @@
     reader.readAsText(file);
   });
 
+  // Desktop build: one-time import of the castx_data.json file that the online app keeps in OneDrive
+  // (the same data the cloud sync copies between devices). Values in that file are already stored as text.
+  (function(){
+    var f = document.getElementById('importSyncFile');
+    if(!f) return;
+    f.addEventListener('change', function(e){
+      var file = e.target.files[0];
+      if(!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev){
+        try{
+          var data = JSON.parse(ev.target.result), n = 0;
+          Object.keys(data).forEach(function(k){
+            if(isSyncableKey(k) && typeof data[k] === 'string'){ localStorage.setItem(k, data[k]); n++; }
+          });
+          alert('Imported ' + n + ' items from the sync file. The page will now reload.');
+          location.reload();
+        }catch(err){ alert('Could not read that sync file.'); }
+      };
+      reader.readAsText(file);
+    });
+  })();
+
   // ---------------- REAPPLY PERSISTED STATE ----------------
   // Re-runs every render/hydrate step that depends on localStorage data (notes, gameplans,
   // catches, checklists, custom rods/lures, labels, image overrides, pack tab, dashboard,
@@ -17185,6 +17346,8 @@
   seedGameplanIfNeeded('xfactor_finesse_spin_2026-11', buildFinesseSpinningSeedPlan());
   seedGameplanIfNeeded('xfactor_prerun_2026-11', buildXfPreRunSeedPlan());
   seedGameplanIfNeeded('xfactor_scout_2026-11-13', buildXfScoutSeedPlan());
+  seedGameplanIfNeeded('aqua_daughter_2026-12-05', buildAquaDaughterSeedPlan());
+  seedGameplanIfNeeded('aqua_birthday_2026-12-11', buildAquaBirthdaySeedPlan());
   seedGameplanIfNeeded('xfactor_comp_2026-11-14', buildXfCompSeedPlan());
   seedGameplanIfNeeded('xfactor_finesse_cast_2026-11', buildFinesseBaitcasterSeedPlan());
   seedGameplanNotesIfNeeded('xfactor_finesse_link_v2', 'xfactor_compprep_2026-11', [
