@@ -634,7 +634,7 @@
     <div>
       <h1>CAST-<span>X</span></h1>
       <div class="subhead">Field reference &middot; Xander</div>
-      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 03 Dec 2026</div>
+      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 04 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -729,7 +729,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 03 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 04 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -16125,13 +16125,14 @@
   function buildAquaDaughterSeedPlan(){
     return {
       id: 'aqua_daughter_2026-12-05',
-      name: 'Aqua - Fun Weekend with Daughter (DRAFT)',
+      rev: 2,
+      name: 'Aqua - Fun Weekend with Daughter (S3 + B6)',
       date: '2026-12-05',
       type: 'Day trip',
-      conditions: "DRAFT for feedback. Relaxed fun at Aqua Paradisimo with your daughter, nothing serious. Two rods only: S3 (spinning, open-water and light finesse) and B6 (casting, moving baits and moderate cover). Rods are not final: you are playing with the options and will confirm. Alternatives if you swap: S7 (light finesse, untested), S5 (tight spots, untested), B7 (crankbaits and topwater). On 30 Aug at Aqua the bass were small and the finesse soft plastics beat the reaction baits, so start soft and add moving baits for the first and last light. Date is a target (Sat 5 Dec), move it if you fish another day.",
+      conditions: "Relaxed fun at Aqua Paradisimo with your daughter, nothing serious. Rods confirmed: S3 (spinning, open-water and light finesse, including wacky) and B6 (casting, moving baits and moderate cover). On 30 Aug at Aqua the bass were small and the finesse soft plastics beat the reaction baits, so start soft and add moving baits for the first and last light. Date is a target (Sat 5 Dec), move it if you fish another day.",
       setups: [
         { code:'S3', gear:gearFor('S3',["Leader is 8.36lb Kingfisher fluoro on 15lb braid: check the FG knot before you start. Drag about 3lb.","Net, pliers, a small snack box so it stays fun."]), f1spool:'floating', lures: [
-          "1. FINESSE FIRST - weightless Stumpi (9.0g) or Yum 3 inch Dinger (2.8-3.0g) wacky, or a Neko with a nail weight. Let it fall on a slack line beside cover.",
+          "1. WACKY and FINESSE FIRST - weightless Stumpi (9.0g) wacky-rigged on a BKK Weedless Wacky hook (#1) or an O-ring, or a Neko with a nail weight. Let it fall on a slack line beside cover, wait a beat on a bite and sweep the rod to set. The Yum 3 inch Dinger (2.8-3.0g) is under S3 8g minimum: add a nail weight or fish it close to the bank.",
           "2. DROP-SHOT - McCrawley (6.8g) on a 1/0 drop-shot hook with a 3.7g or 5.2g weight, shake it in place near the bottom.",
           "3. SEARCH - Sensation Mini Trap (9.65g) or Bass Hunter Twitch Minnow (9g), steady with small pauses.",
           "4. SPINNERBAIT - Booyah Pond Magic Heavy (9.7g) along banks and cover, good first thing and late."
@@ -16146,7 +16147,7 @@
       ],
       notes: [
         {id:'note_aqd_fun', text:"KEEP IT FUN - let your daughter pick a bait or a rod for a few casts, change spots when it gets slow, and finish while she is still enjoying it. Nothing to prove on this one."},
-        {id:'note_aqd_options', text:"OPTIONS TO SWAP IN (your call tomorrow): S7 for very light finesse near the bank (1.8-8.9g, first field trip), S5 for tight spots under branches (2-14g, first field trip), B7 for crankbaits and topwater walkers (7-28g, slow 5.4:1 reel). Tell me which rods you settle on and I will update this plan."},
+        {id:'note_aqd_options', text:"ROD CHOICE (confirmed) - S3 and B6. S3 is a Medium-Light 7 ft rod with a soft, forgiving tip, so it works for wacky but is light for thick cover. If a bass runs into heavy weed, use B6."},
         {id:'note_aqd_log', text:"LOG - note each fish (rod, bait, rig, spot, time) in the Lures tab and add a short debrief note here afterwards. Tick the fish button for every bait that catches."},
         {id:'note_aqd_checks', text:"BEFORE YOU GO - check access, any rules or permit for Aqua, licences, weather and wind. Sunscreen, water and snacks, a net and pliers."}
       ]
@@ -16886,6 +16887,10 @@
         if(p.id === 'xfactor_comp_2026-11-14' && (p.rev || 0) < 5){
           var fresh = buildXfCompSeedPlan();
           p.name = fresh.name; p.conditions = fresh.conditions; p.setups = fresh.setups; p.notes = fresh.notes; p.rev = 5; changed = true;
+        }
+        if(p.id === 'aqua_daughter_2026-12-05' && (p.rev || 0) < 2){
+          var freshAq = buildAquaDaughterSeedPlan();
+          p.name = freshAq.name; p.conditions = freshAq.conditions; p.setups = freshAq.setups; p.notes = freshAq.notes; p.rev = 2; changed = true;
         }
         if(p.id === 'xfactor_scout_2026-11-13'){
           if(!p.completed){ p.completed = true; changed = true; }
