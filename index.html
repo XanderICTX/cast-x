@@ -634,7 +634,7 @@
     <div>
       <h1>CAST-<span>X</span></h1>
       <div class="subhead">Field reference &middot; Xander</div>
-      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 04 Dec 2026</div>
+      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 06 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -729,7 +729,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 04 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 06 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -11926,7 +11926,7 @@
         <div class="rankdesc"><strong>Primary Role:</strong> Primary bass utility spinning rod — open-water search &amp; finesse bridge</div>
         <div class="rankdesc"><strong>Why It Exists:</strong> 8-20g (0.28-0.71oz) window bridges finesse and power work; became the most field-proven rod in the entire lineup after repeated Aqua Paradiso trips, including the Early Season Bite pattern (5 bass, 2026-08-30).</div>
         <div class="rankdesc"><strong>Not Replaced By:</strong> S2 is too light for its upper end, S4 is too stiff for its lower end — S3 owns the middle ground no other spinning rod covers as well.</div>
-        <div class="rankdesc"><strong>Confidence:</strong> Confirmed perfect (2026-09) — the most field-confirmed rod in the fleet, exactly what it was built for, nothing the user would change.</div>
+        <div class="rankdesc"><strong>Confidence:</strong> Confirmed perfect (2026-09) — the most field-confirmed rod in the fleet, exactly what it was built for, nothing the user would change. UPDATE 2026-12-05: fished hard at Aqua (fluke 5, weightless grub 4) - casts well but too soft; hooksets harder, lost a couple of fish. A specialist, not an all-rounder like S6/S7; a stiffer 2-piece all-round backup is wanted.</div>
         <div class="rankdesc"><strong>Do Not Sell — Reason:</strong> Most field-proven, most versatile spinning rod owned. No single rod replaces its range.</div>
         
       </div>
@@ -16892,6 +16892,11 @@
           var freshAq = buildAquaDaughterSeedPlan();
           p.name = freshAq.name; p.conditions = freshAq.conditions; p.setups = freshAq.setups; p.notes = freshAq.notes; p.rev = 2; changed = true;
         }
+        if(p.id === 'aqua_daughter_2026-12-05'){
+          if(!p.completed){ p.completed = true; changed = true; }
+          p.notes = p.notes || [];
+          if(!p.notes.some(function(x){ return x.id === 'note_aqd_debrief'; })){ p.notes.unshift({id:'note_aqd_debrief', text:'DEBRIEF 2026-12-05 - great day at Aqua with S3, B6 and S5. S5 Tiny Terror (wacky only): 5 fish, amazing for such a short rod. S3 Avenger: fluke 5 fish, weightless grub 4 fish - casts well but very soft; hooksets harder and a couple of fish lost. Fine as a specialist, not an all-rounder like S6/S7. B6 Magma with the Shimano Bass One XT: weighted fluke 3 fish, weighted grub 5 fish - casts brilliantly, hooksets great, now perfect. Gap: a stiffer all-round 2-piece spinning rod for the Creed GT 1000 (closer to S6/S7).'}); changed = true; }
+        }
         if(p.id === 'xfactor_scout_2026-11-13'){
           if(!p.completed){ p.completed = true; changed = true; }
           p.notes = p.notes || [];
@@ -17786,6 +17791,12 @@
   // smaller fish. Only the 4 big fish are seeded (the app counts bigger fish only). One-time.
   seedFieldLogRodIfNeeded('field_report_b9_2026-10-09', {
     'B9': {trips:1, fish:0, last:'2026-10-09'}
+  });
+  // Trip log: Aqua fun weekend with daughter 2026-12-05 - S5 wacky only 5 fish, S3 fluke 5 + Deps grub weightless 4, B6 weighted fluke 3 + weighted grub 5.
+  seedFieldLogRodIfNeeded('field_report_aqua_daughter_2026-12-05', {
+    'S5': {trips:1, fish:5, last:'2026-12-05'},
+    'S3': {trips:1, fish:9, last:'2026-12-05'},
+    'B6': {trips:1, fish:8, last:'2026-12-05'}
   });
   // (B9's 4 fish from this trip live in the field log via an earlier seed; any manual Fish-Caught
   // taps for the same fish should be cleared with the pill's reset button, not re-added.)
