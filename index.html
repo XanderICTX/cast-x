@@ -16161,7 +16161,7 @@
     function pack(code, extra){ return gearFor(code, extra || []); }
     return {
       id: 'aqua_birthday_2026-12-11',
-      rev: 3,
+      rev: 4,
       name: 'Aqua - Birthday Weekend Fri 12:00 to Mon 10:00 (DRAFT)',
       date: '2026-12-11',
       type: 'Multi-day trip',
@@ -16171,7 +16171,7 @@
         { code:'S6', gear:pack('S6',["Leader 10lb fluoro (check what is actually on the reel)."]), f1spool:'floating', lures: ["Neko, wacky, weightless Texas and drop-shot with Yamasenko, Fat Senko, Stumpi.","Storm WildEye swim grub and the Yamamoto Shad Shape Swimmer 3.2 inch on a 5.3-7g head."]},
         { code:'S7', gear:pack('S7',["FIRST FIELD TRIP. 15lb braid, 6lb fluoro leader, drag about 1.5-2lb."]), f1spool:'floating', lures: ["Ned rig: Ned Senko-Floater or Slinko 3 inch on a 1/16oz head.","Weightless Yamasenko 4 inch on a 1/0 hook, small grubs, a wacky Dinger."]},
         { code:'B3', gear:pack('B3',["Leader 14lb Mastiff Nanoarmour, drag 2.5-3lb."]), f1spool:'floating', lures: ["Berkley SquareBull, Mini Trap, finesse jig and trailer (7-17.7g).","Precision pitching to cover and jerkbaits."]},
-        { code:'B7', gear:pack('B7',["Slow 5.4:1 Revo X: steady retrieves. 30lb braid with 30lb fluoro leader."]), f1spool:'floating', lures: ["Squarebills (SquareBull 12.6g), Mini Trap, mid-diving cranks.","Topwater: Sensation Torque, Walker 100, Popmax, Monster Pop 68 (7-28g)."]},
+        { code:'B7', gear:pack('B7',["Slow 5.4:1 Revo X: steady retrieves. 30lb braid with 30lb fluoro leader."]), f1spool:'floating', lures: ["Squarebills (SquareBull 12.6g), Mini Trap, mid-diving cranks.","Topwater: Sensation Torque, Walker 100, Popmax, Monster Pop 68 (7-28g).","Basic flipping and pitching: 7-14g jigs with trailers and Texas-rigged plastics around willows and docks. Light cover only; Aqua has no mats, so B4 and B5 stay home."]},
         { code:'B8', gear:pack('B8',["FIRST FIELD TRIPS with the new baits. 30lb braid, 20lb fluoro leader."]), f1spool:'floating', lures: ["Texas worms and craws, jigs, Booyah Buzz.","Mo-Do Baby Jack Hammer, Dirty Jigs Finesse Jig and Compact Swim Jig (3/8oz)."]},
         { code:'B9', gear:pack('B9',["Light BFS rod: 2-4g and up to 10.6g. Leader 8lb fluoro, 6lb in clear water."]), f1spool:'floating', lures: ["Ned rig, weightless Yum 3 inch Dinger wacky, small jigs on 1/16oz heads.","Low skips under cover and small crankbaits."]}
       ],
@@ -16893,9 +16893,9 @@
           p.notes = p.notes || [];
           if(!p.notes.some(function(x){ return x.id === 'note_aqd_debrief'; })){ p.notes.unshift({id:'note_aqd_debrief', text:'DEBRIEF 2026-12-05 - great day at Aqua with S3, B6 and S5. S5 Tiny Terror (wacky only): 5 fish, amazing for such a short rod. S3 Avenger: fluke 5 fish, weightless grub 4 fish - casts well but very soft; hooksets harder and a couple of fish lost. Fine as a specialist, not an all-rounder like S6/S7. B6 Magma with the Shimano Bass One XT: weighted fluke 3 fish, weighted grub 5 fish - casts brilliantly, hooksets great, now perfect. Gap: a stiffer all-round 2-piece spinning rod for the Creed GT 1000 (closer to S6/S7).'}); changed = true; }
         }
-        if(p.id === 'aqua_birthday_2026-12-11' && (p.rev || 0) < 3){
+        if(p.id === 'aqua_birthday_2026-12-11' && (p.rev || 0) < 4){
           var freshAb = buildAquaBirthdaySeedPlan();
-          p.name = freshAb.name; p.conditions = freshAb.conditions; p.setups = freshAb.setups; p.notes = freshAb.notes; p.rev = 3; changed = true;
+          p.name = freshAb.name; p.conditions = freshAb.conditions; p.setups = freshAb.setups; p.notes = freshAb.notes; p.rev = 4; changed = true;
         }
         if(p.id === 'xfactor_scout_2026-11-13'){
           if(!p.completed){ p.completed = true; changed = true; }
