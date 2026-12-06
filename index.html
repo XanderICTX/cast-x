@@ -16161,15 +16161,12 @@
     function pack(code, extra){ return gearFor(code, extra || []); }
     return {
       id: 'aqua_birthday_2026-12-11',
+      rev: 2,
       name: 'Aqua - Birthday Weekend Fri 12:00 to Mon 10:00 (DRAFT)',
       date: '2026-12-11',
       type: 'Multi-day trip',
-      conditions: "DRAFT for feedback. Birthday weekend fishing the whole weekend at Aqua Paradisimo, from Friday 11 Dec at 12:00 to Monday 14 Dec at 10:00. Taking all the spinning rods and baitcasters to test and have fun; the travel rods (TS1, TS2, TB1) and the fly and tenkara rods stay at home. The goal is relaxed testing: first outings for the untested rods and the new baits, plus finding what the bass want. Remember what you learned on 13 Nov at X-Factor: bass chasing and not committing means change the speed, pause, and change size and profile. Rods and baits below are suggestions: tell me what to change.",
+      conditions: "DRAFT for feedback. Birthday weekend fishing the whole weekend at Aqua Paradisimo, from Friday 11 Dec at 12:00 to Monday 14 Dec at 10:00. Spinning rods: S5, S6 and S7 only (owner decision 2026-12-06: those three cover everything; S1, S2, S3 and S4 stay for trips like the daughter weekend or when a 2-piece is needed for space). Baitcasters: all of them to test and have fun; the travel rods (TS1, TS2, TB1) and the fly and tenkara rods stay at home. The goal is relaxed testing: first outings for the untested rods and the new baits, plus finding what the bass want. Remember what you learned on 13 Nov at X-Factor: bass chasing and not committing means change the speed, pause, and change size and profile. Rods and baits below are suggestions: tell me what to change.",
       setups: [
-        { code:'S1', gear:pack('S1',["Leader 4lb fluoro on 10lb braid, drag about 1.0-1.5lb."]), f1spool:'floating', lures: ["Bare Trout Magnet grub (0.84g) and Rotary Spinner No.1 or No.2 for kurper and small fish off the bank.","Tiny jigs and small spinners for sub-gram finesse."]},
-        { code:'S2', gear:pack('S2',["Leader 6lb fluoro, drag about 2lb."]), f1spool:'floating', lures: ["1/16oz Fin Spin or Crappie Magnet, small inline spinners.","Mini cranks and small jerkbaits (1.8-10.6g)."]},
-        { code:'S3', gear:pack('S3',["Leader 8.36lb Kingfisher fluoro, drag about 3lb."]), f1spool:'floating', lures: ["Finesse worms: weightless Stumpi, wacky Dinger, Neko, drop-shot McCrawley.","Sensation Mini Trap, Twitch Minnow, Booyah Pond Magic Heavy (9.7g)."]},
-        { code:'S4', gear:pack('S4',["Leader 14lb Mastiff Nanoarmour on 20lb braid, drag about 2.5lb."]), f1spool:'floating', lures: ["Jigs and trailers 13-21g, chatterbaits, swim jigs, squarebills.","Heavier Texas rigs and a heavy wacky around thicker cover."]},
         { code:'S5', gear:pack('S5',["FIRST FIELD TRIP. Braid is a placeholder spec (14lb on a rod rated 1-6lb): keep the drag very light."]), f1spool:'floating', lures: ["Weightless Dinger or Compact Paddle Tail (2.0-3.0g) skipped under overhangs.","Nedmonster on a 3/0 Ned head, and a bare McCrawley or Stumpi (6.8-9.0g) in tight gaps."]},
         { code:'S6', gear:pack('S6',["Leader 10lb fluoro (check what is actually on the reel)."]), f1spool:'floating', lures: ["Neko, wacky, weightless Texas and drop-shot with Yamasenko, Fat Senko, Stumpi.","Storm WildEye swim grub and the Yamamoto Shad Shape Swimmer 3.2 inch on a 5.3-7g head."]},
         { code:'S7', gear:pack('S7',["FIRST FIELD TRIP. 15lb braid, 6lb fluoro leader, drag about 1.5-2lb."]), f1spool:'floating', lures: ["Ned rig: Ned Senko-Floater or Slinko 3 inch on a 1/16oz head.","Weightless Yamasenko 4 inch on a 1/0 hook, small grubs, a wacky Dinger."]},
@@ -16900,6 +16897,10 @@
           if(!p.completed){ p.completed = true; changed = true; }
           p.notes = p.notes || [];
           if(!p.notes.some(function(x){ return x.id === 'note_aqd_debrief'; })){ p.notes.unshift({id:'note_aqd_debrief', text:'DEBRIEF 2026-12-05 - great day at Aqua with S3, B6 and S5. S5 Tiny Terror (wacky only): 5 fish, amazing for such a short rod. S3 Avenger: fluke 5 fish, weightless grub 4 fish - casts well but very soft; hooksets harder and a couple of fish lost. Fine as a specialist, not an all-rounder like S6/S7. B6 Magma with the Shimano Bass One XT: weighted fluke 3 fish, weighted grub 5 fish - casts brilliantly, hooksets great, now perfect. Gap: a stiffer all-round 2-piece spinning rod for the Creed GT 1000 (closer to S6/S7).'}); changed = true; }
+        }
+        if(p.id === 'aqua_birthday_2026-12-11' && (p.rev || 0) < 2){
+          var freshAb = buildAquaBirthdaySeedPlan();
+          p.name = freshAb.name; p.conditions = freshAb.conditions; p.setups = freshAb.setups; p.notes = freshAb.notes; p.rev = 2; changed = true;
         }
         if(p.id === 'xfactor_scout_2026-11-13'){
           if(!p.completed){ p.completed = true; changed = true; }
