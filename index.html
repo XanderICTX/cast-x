@@ -16161,21 +16161,16 @@
     function pack(code, extra){ return gearFor(code, extra || []); }
     return {
       id: 'aqua_birthday_2026-12-11',
-      rev: 2,
+      rev: 3,
       name: 'Aqua - Birthday Weekend Fri 12:00 to Mon 10:00 (DRAFT)',
       date: '2026-12-11',
       type: 'Multi-day trip',
-      conditions: "DRAFT for feedback. Birthday weekend fishing the whole weekend at Aqua Paradisimo, from Friday 11 Dec at 12:00 to Monday 14 Dec at 10:00. Spinning rods: S5, S6 and S7 only (owner decision 2026-12-06: those three cover everything; S1, S2, S3 and S4 stay for trips like the daughter weekend or when a 2-piece is needed for space). Baitcasters: all of them to test and have fun; the travel rods (TS1, TS2, TB1) and the fly and tenkara rods stay at home. The goal is relaxed testing: first outings for the untested rods and the new baits, plus finding what the bass want. Remember what you learned on 13 Nov at X-Factor: bass chasing and not committing means change the speed, pause, and change size and profile. Rods and baits below are suggestions: tell me what to change.",
+      conditions: "DRAFT for feedback. Birthday weekend fishing the whole weekend at Aqua Paradisimo, from Friday 11 Dec at 12:00 to Monday 14 Dec at 10:00. Spinning rods: S5, S6 and S7 only (owner decision 2026-12-06: those three cover everything; S1, S2, S3 and S4 stay for trips like the daughter weekend or when a 2-piece is needed for space). Baitcasters: B3, B7, B8 and B9 (all one-piece rods; B6 stays home too, and flipping/punching sticks B4 and B5 are left out for now); the travel rods (TS1, TS2, TB1) and the fly and tenkara rods stay at home. The goal is relaxed testing: first outings for the untested rods and the new baits, plus finding what the bass want. Remember what you learned on 13 Nov at X-Factor: bass chasing and not committing means change the speed, pause, and change size and profile. Rods and baits below are suggestions: tell me what to change.",
       setups: [
         { code:'S5', gear:pack('S5',["FIRST FIELD TRIP. Braid is a placeholder spec (14lb on a rod rated 1-6lb): keep the drag very light."]), f1spool:'floating', lures: ["Weightless Dinger or Compact Paddle Tail (2.0-3.0g) skipped under overhangs.","Nedmonster on a 3/0 Ned head, and a bare McCrawley or Stumpi (6.8-9.0g) in tight gaps."]},
         { code:'S6', gear:pack('S6',["Leader 10lb fluoro (check what is actually on the reel)."]), f1spool:'floating', lures: ["Neko, wacky, weightless Texas and drop-shot with Yamasenko, Fat Senko, Stumpi.","Storm WildEye swim grub and the Yamamoto Shad Shape Swimmer 3.2 inch on a 5.3-7g head."]},
         { code:'S7', gear:pack('S7',["FIRST FIELD TRIP. 15lb braid, 6lb fluoro leader, drag about 1.5-2lb."]), f1spool:'floating', lures: ["Ned rig: Ned Senko-Floater or Slinko 3 inch on a 1/16oz head.","Weightless Yamasenko 4 inch on a 1/0 hook, small grubs, a wacky Dinger."]},
-        { code:'B1', gear:pack('B1',["Leader 14lb Mastiff Nanoarmour, drag about 2-2.5lb."]), f1spool:'floating', lures: ["Finesse jigs and trailers, weightless Stumpi, dock skipping.","Jerkbaits and small spinnerbaits (4-15g)."]},
-        { code:'B2', gear:pack('B2',["Leader 14lb Mastiff Nanoarmour on 30lb braid, drag about 2.5lb."]), f1spool:'floating', lures: ["Texas rigs, jigs and trailers, spinnerbaits.","Chatterbaits and squarebills (7-21g, best 9-13g)."]},
         { code:'B3', gear:pack('B3',["Leader 14lb Mastiff Nanoarmour, drag 2.5-3lb."]), f1spool:'floating', lures: ["Berkley SquareBull, Mini Trap, finesse jig and trailer (7-17.7g).","Precision pitching to cover and jerkbaits."]},
-        { code:'B4', gear:pack('B4',["Heavy rod: only the heavy baits go on this one."]), f1spool:'floating', lures: ["Heavy jigs and big Texas rigs into thick cover.","Rapala Walk'n Roll 13 (28.67g) glide bait and big swimbaits."]},
-        { code:'B5', gear:pack('B5',["40lb braid, optional 20-25lb fluoro leader around mixed cover."]), f1spool:'floating', lures: ["Flipping and punching: flip jigs, Mag Draft Head, punch rigs.","Sensation Hollow Frog, Booyah Poppin Pad Crasher (15.5g), Magdraft 5IN swimbait."]},
-        { code:'B6', gear:pack('B6',["Lure rating is an estimate (about 10-18g), see how it loads. Drag 2.5-3lb."]), f1spool:'floating', lures: ["Spinnerbaits, Booyah Buzz 1/2oz, Z-Man Jack Hammer and Mo-Do Baby Jack Hammer.","Googan Grass Hero swim jig, Texas rig on a 7g bullet, Hollow Frog backup."]},
         { code:'B7', gear:pack('B7',["Slow 5.4:1 Revo X: steady retrieves. 30lb braid with 30lb fluoro leader."]), f1spool:'floating', lures: ["Squarebills (SquareBull 12.6g), Mini Trap, mid-diving cranks.","Topwater: Sensation Torque, Walker 100, Popmax, Monster Pop 68 (7-28g)."]},
         { code:'B8', gear:pack('B8',["FIRST FIELD TRIPS with the new baits. 30lb braid, 20lb fluoro leader."]), f1spool:'floating', lures: ["Texas worms and craws, jigs, Booyah Buzz.","Mo-Do Baby Jack Hammer, Dirty Jigs Finesse Jig and Compact Swim Jig (3/8oz)."]},
         { code:'B9', gear:pack('B9',["Light BFS rod: 2-4g and up to 10.6g. Leader 8lb fluoro, 6lb in clear water."]), f1spool:'floating', lures: ["Ned rig, weightless Yum 3 inch Dinger wacky, small jigs on 1/16oz heads.","Low skips under cover and small crankbaits."]}
@@ -16898,9 +16893,9 @@
           p.notes = p.notes || [];
           if(!p.notes.some(function(x){ return x.id === 'note_aqd_debrief'; })){ p.notes.unshift({id:'note_aqd_debrief', text:'DEBRIEF 2026-12-05 - great day at Aqua with S3, B6 and S5. S5 Tiny Terror (wacky only): 5 fish, amazing for such a short rod. S3 Avenger: fluke 5 fish, weightless grub 4 fish - casts well but very soft; hooksets harder and a couple of fish lost. Fine as a specialist, not an all-rounder like S6/S7. B6 Magma with the Shimano Bass One XT: weighted fluke 3 fish, weighted grub 5 fish - casts brilliantly, hooksets great, now perfect. Gap: a stiffer all-round 2-piece spinning rod for the Creed GT 1000 (closer to S6/S7).'}); changed = true; }
         }
-        if(p.id === 'aqua_birthday_2026-12-11' && (p.rev || 0) < 2){
+        if(p.id === 'aqua_birthday_2026-12-11' && (p.rev || 0) < 3){
           var freshAb = buildAquaBirthdaySeedPlan();
-          p.name = freshAb.name; p.conditions = freshAb.conditions; p.setups = freshAb.setups; p.notes = freshAb.notes; p.rev = 2; changed = true;
+          p.name = freshAb.name; p.conditions = freshAb.conditions; p.setups = freshAb.setups; p.notes = freshAb.notes; p.rev = 3; changed = true;
         }
         if(p.id === 'xfactor_scout_2026-11-13'){
           if(!p.completed){ p.completed = true; changed = true; }
