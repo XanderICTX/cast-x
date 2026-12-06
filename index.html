@@ -11861,6 +11861,7 @@
         <button class="btn btnGhost" id="pack_clearAll" type="button">Clear All</button>
       </div>
     </div>
+    <div class="card" id="coastalBagCard"><div class="cardtitle">Coastal Bag (Predator Elite Series backpack)</div><div class="tagline">Dedicated coastal fishing bag, used only for coastal trips with the coastal rods. Tick items as you pack; ticks are remembered on this device.</div><div id="coastalBagList"><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="0"> <span>Sensation long pliers</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="1"> <span>Sensation curved pliers</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="2"> <span>Rapala filet knife (x2)</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="3"> <span>Fish scale</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="4"> <span>Tape measure</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="5"> <span>Lures</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="6"> <span>Leaders</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="7"> <span>Gloves</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="8"> <span>Reels for the coastal rods</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="9"> <span>Insulation tape</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="10"> <span>Soft plastics for the day</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="11"> <span>Snacks</span></label><label style="display:flex;gap:8px;align-items:center;padding:4px 0;"><input type="checkbox" class="coastalChk" data-i="12"> <span>Coastal rods go separately (not in the bag)</span></label></div><div style="margin-top:8px;"><button class="btn btnGhost" id="coastalClear" type="button">Untick all</button></div></div>
     <div id="pack_output"></div>
   </section>
 
@@ -13180,6 +13181,25 @@
   // Persists the last set of ticked rod codes so re-opening the tab (or the app) doesn't lose a
   // half-built trip list — same "remember what was last ticked" idea as the used/owned/rigged
   // checkboxes elsewhere, just scoped to this one tab rather than per-rod.
+  (function(){
+    var CB_KEY = 'rodSetupCoastalBag';
+    var boxes = document.querySelectorAll('.coastalChk');
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(CB_KEY)) || {}; } catch(e){ saved = {}; }
+    boxes.forEach(function(b){
+      b.checked = !!saved[b.getAttribute('data-i')];
+      b.addEventListener('change', function(){
+        saved[b.getAttribute('data-i')] = b.checked;
+        try { localStorage.setItem(CB_KEY, JSON.stringify(saved)); } catch(e){}
+      });
+    });
+    var clr = document.getElementById('coastalClear');
+    if(clr) clr.addEventListener('click', function(){
+      saved = {};
+      boxes.forEach(function(b){ b.checked = false; });
+      try { localStorage.setItem(CB_KEY, JSON.stringify(saved)); } catch(e){}
+    });
+  })();
   var PACK_SELECTION_KEY = 'packLastSelection';
   function loadPackSelection(){ try { return JSON.parse(localStorage.getItem(PACK_SELECTION_KEY)) || []; } catch(e){ return []; } }
   function savePackSelection(codes){ localStorage.setItem(PACK_SELECTION_KEY, JSON.stringify(codes)); }
