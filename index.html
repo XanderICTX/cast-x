@@ -622,6 +622,11 @@
   .gsNone{padding:10px;font-size:12.5px;color:var(--grey);}
   .gsFlash{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px;animation:gsPulse 1.2s ease-in-out 2;}
   @keyframes gsPulse{50%{outline-color:rgba(0,183,168,.25);}}
+  .txgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0;}
+  .txf{display:flex;flex-direction:column;font-size:12px;gap:3px;}
+  .txf input,.txf select{background:var(--panel2,#1b222c);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:7px;font-size:14px;}
+  .txrow{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;}
+  .txrow span{opacity:.7;}
   .photoitem,.rodcard,.card{scroll-margin-top:calc(var(--topbar-h,54px) + 70px);}
 </style>
 </head>
@@ -665,6 +670,8 @@
   <div class="tab" data-tab="species">Species</div>
   <div class="tab" data-tab="compare">Compare</div>
   <div class="tab" data-tab="guides">Guides</div>
+  <div class="tabgroup">Trigger-X</div>
+  <div class="tab" data-tab="trigger">Firearms</div>
 </div>
 </div>
 
@@ -13370,6 +13377,20 @@
     <div class="card searchable"><div class="cardtitle">FG Knot</div><div class="tagline">Braid to fluorocarbon leader</div><div class="imgwrap"><img class="fullchart" data-imgkey="knot_fg" src="images/knot_fg.jpg" alt="FG Knot"><button class="imgEditBtn" data-imgkey="knot_fg" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="knot_fg"></div></div><div class="card searchable"><div class="cardtitle">Uni Knot</div><div class="tagline">Leader/mainline to lure, 4-6 wraps</div><div class="imgwrap"><img class="fullchart" data-imgkey="knot_uni" src="images/knot_uni.jpg" alt="Uni Knot"><button class="imgEditBtn" data-imgkey="knot_uni" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="knot_uni"></div></div><div class="card searchable"><div class="cardtitle">Palomar Knot</div><div class="tagline">Mainline direct to lure/hook eye</div><div class="imgwrap"><img class="fullchart" data-imgkey="knot_palomar" src="images/knot_palomar.jpg" alt="Palomar Knot"><button class="imgEditBtn" data-imgkey="knot_palomar" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="knot_palomar"></div></div><div class="card searchable"><div class="cardtitle">Double Uni Knot</div><div class="tagline">Joining two lines of similar diameter</div><div class="imgwrap"><img class="fullchart" data-imgkey="knot_doubleuni" src="images/knot_doubleuni.jpg" alt="Double Uni Knot"><button class="imgEditBtn" data-imgkey="knot_doubleuni" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="knot_doubleuni"></div></div><div class="card searchable"><div class="cardtitle">Modified Alberto Knot</div><div class="tagline">Joining braid to a thick fluorocarbon leader</div><div class="imgwrap"><img class="fullchart" data-imgkey="knot_alberto" src="images/knot_alberto.jpg" alt="Modified Alberto Knot"><button class="imgEditBtn" data-imgkey="knot_alberto" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="knot_alberto"></div></div><div class="card searchable"><div class="cardtitle">Triple Surgeon's Knot</div><div class="tagline">Joining leader to tippet (F1 loop system)</div><div class="imgwrap"><img class="fullchart" data-imgkey="knot_surgeons" src="images/knot_surgeons.jpg" alt="Triple Surgeon's Knot"><button class="imgEditBtn" data-imgkey="knot_surgeons" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="knot_surgeons"></div></div>
   </section>
 
+  <section class="panel" id="panel-trigger">
+    <div class="sectiontitle">Trigger-X &middot; Firearm Register</div>
+    <div class="card">
+      <div class="tagline">Your firearm data is stored only in this browser/device and is never part of the public app. Use Export to keep a copy (e.g. in OneDrive) and Import to load it on another device.</div>
+      <div class="modalbtns">
+        <button class="btn" id="txAdd" type="button">Add firearm</button>
+        <button class="btn btnGhost" id="txExport" type="button">Export register</button>
+        <label class="btn btnGhost" style="cursor:pointer;">Import register<input type="file" accept="application/json" id="txImport" style="display:none;"></label>
+      </div>
+    </div>
+    <div id="txSummary"></div>
+    <div id="txList"></div>
+  </section>
+
   <div class="empty hidden" id="emptyState">No matches found.</div>
 
 </main>
@@ -18320,6 +18341,111 @@
   reapplyPersistedState();
   document.querySelectorAll('details').forEach(function(d){ d.open = false; });
   initCloudSync();
+
+  // ===== TRIGGER-X: firearm register (local to this device only) =====
+  (function(){
+    var KEY = 'triggerx_firearms_v1';
+    var FIELDS = [
+      ['make','Make'],['model','Model'],['calibre','Calibre'],['type','Type'],['action','Action'],
+      ['purpose','Purpose'],['issued','Licence issued'],['renewBy','Renew by'],
+      ['optic','Optic'],['suppressor','Suppressor'],['chassis','Chassis / stock'],
+      ['serial','Serial no.'],['notes','Notes']
+    ];
+    var TYPES = ['Rifle','Pistol','Shotgun','Other'];
+    var PURPOSES = ['','Sport','Hunting','Self-defence','Hunting + Sport','Sport + Self-defence','Collection'];
+    var list = [];
+    var editing = null;
+    function load(){ try{ list = JSON.parse(localStorage.getItem(KEY) || '[]'); if(!Array.isArray(list)) list = []; }catch(e){ list = []; } }
+    function save(){ try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){} }
+    function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function nextId(){
+      var n = 0;
+      list.forEach(function(f){ var m = /^FA(\d+)$/.exec(f.id || ''); if(m) n = Math.max(n, parseInt(m[1],10)); });
+      n++; return 'FA' + (n < 10 ? '0' : '') + n;
+    }
+    function daysLeft(d){
+      if(!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+      var t = new Date(d + 'T00:00:00'); var now = new Date(); now.setHours(0,0,0,0);
+      return Math.round((t - now) / 86400000);
+    }
+    function fmtDate(d){
+      if(!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return d || '';
+      var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var p = d.split('-'); return parseInt(p[2],10) + ' ' + m[parseInt(p[1],10)-1] + ' ' + p[0];
+    }
+    function field(f, key, label){
+      var v = f[key] || '';
+      if(key === 'type' || key === 'purpose'){
+        var opts = (key === 'type' ? TYPES : PURPOSES).map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
+        return '<label class="txf"><span>' + label + '</span><select data-k="' + key + '">' + opts + '</select></label>';
+      }
+      var type = (key === 'issued' || key === 'renewBy') ? 'date' : 'text';
+      return '<label class="txf"><span>' + label + '</span><input type="' + type + '" data-k="' + key + '" value="' + esc(v) + '"></label>';
+    }
+    function card(f){
+      var title = esc((f.make || '') + ' ' + (f.model || '')).trim() + ' <span style="opacity:.7;font-weight:400;">' + esc(f.calibre || '') + '</span>';
+      if(editing === f.id){
+        return '<div class="card txcard" data-id="' + f.id + '"><div class="cardtitle">' + esc(f.id) + ' &middot; edit</div><div class="txgrid">' +
+          FIELDS.map(function(x){ return field(f, x[0], x[1]); }).join('') +
+          '</div><div class="modalbtns"><button class="btn txSave" type="button">Save</button><button class="btn btnGhost txCancel" type="button">Cancel</button><button class="btn btnGhost txDel" type="button">Delete</button></div></div>';
+      }
+      var dl = daysLeft(f.renewBy);
+      var renew = f.renewBy ? fmtDate(f.renewBy) + (dl !== null ? ' (' + dl + ' days)' : '') : '';
+      var col = dl === null ? '' : (dl < 90 ? 'color:#ff6b6b;' : (dl < 365 ? 'color:#f0b429;' : 'color:#3ecf8e;'));
+      var rows = [['Type', (f.type || '') + (f.action ? ' - ' + f.action : '')],['Purpose', f.purpose],['Licence issued', fmtDate(f.issued)],
+        ['Optic', f.optic],['Suppressor', f.suppressor],['Chassis / stock', f.chassis],['Serial', f.serial],['Notes', f.notes]]
+        .filter(function(r){ return r[1]; })
+        .map(function(r){ return '<div class="txrow"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('');
+      if(renew) rows += '<div class="txrow"><span>Renew by</span><b style="' + col + '">' + esc(renew) + '</b></div>';
+      return '<div class="card txcard" data-id="' + f.id + '"><div class="cardtitle">' + esc(f.id) + ' &middot; ' + title + '</div>' + rows +
+        '<div class="modalbtns"><button class="btn btnGhost txEdit" type="button">Edit</button></div></div>';
+    }
+    function render(){
+      var el = document.getElementById('txList'); var sm = document.getElementById('txSummary');
+      if(!el) return;
+      if(!list.length){ el.innerHTML = '<div class="card"><div class="tagline">No firearms yet. Tap Add firearm, or Import register to load a saved file.</div></div>'; sm.innerHTML = ''; return; }
+      var soon = list.filter(function(f){ var d = daysLeft(f.renewBy); return d !== null && d < 365; }).length;
+      sm.innerHTML = '<div class="card"><div class="tagline" style="margin:0;">' + list.length + ' firearms' + (soon ? ' &middot; ' + soon + ' licence(s) due within 12 months' : '') + '</div></div>';
+      el.innerHTML = list.map(card).join('');
+    }
+    function readForm(c){
+      var out = {};
+      c.querySelectorAll('[data-k]').forEach(function(i){ out[i.dataset.k] = i.value.trim(); });
+      return out;
+    }
+    var panel = document.getElementById('panel-trigger');
+    if(!panel) return;
+    load(); render();
+    document.getElementById('txAdd').addEventListener('click', function(){
+      var f = {id: nextId()}; list.push(f); editing = f.id; save(); render();
+    });
+    panel.addEventListener('click', function(e){
+      var c = e.target.closest('.txcard'); if(!c) return;
+      var id = c.dataset.id; var f = list.filter(function(x){ return x.id === id; })[0]; if(!f) return;
+      if(e.target.classList.contains('txEdit')){ editing = id; render(); }
+      else if(e.target.classList.contains('txCancel')){ editing = null; render(); }
+      else if(e.target.classList.contains('txSave')){ var v = readForm(c); Object.keys(v).forEach(function(k){ f[k] = v[k]; }); editing = null; save(); render(); }
+      else if(e.target.classList.contains('txDel')){ if(confirm('Delete ' + id + '?')){ list = list.filter(function(x){ return x.id !== id; }); editing = null; save(); render(); } }
+    });
+    document.getElementById('txExport').addEventListener('click', function(){
+      var blob = new Blob([JSON.stringify({triggerx:1, firearms:list}, null, 2)], {type:'application/json'});
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'triggerx_register.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    });
+    document.getElementById('txImport').addEventListener('change', function(ev){
+      var file = ev.target.files[0]; if(!file) return;
+      var r = new FileReader();
+      r.onload = function(){
+        try{
+          var d = JSON.parse(r.result); var arr = Array.isArray(d) ? d : d.firearms;
+          if(!Array.isArray(arr)) throw new Error('bad');
+          if(list.length && !confirm('Replace the current register with the imported file?')) return;
+          list = arr; save(); render();
+        }catch(err){ alert('That file is not a Trigger-X register.'); }
+      };
+      r.readAsText(file); ev.target.value = '';
+    });
+  })();
 
   if('serviceWorker' in navigator){
     window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
