@@ -672,7 +672,7 @@
   <div class="tab" data-tab="grabgo">Grab &amp; Go</div>
   <div class="tab" data-tab="gameplan">Gameplan</div>
   <div class="tab" data-tab="pack">Pack</div>
-  <div class="tab" data-tab="boat">Boat</div>
+  <div class="tab" data-tab="boat">Vehicles</div>
   <div class="tabgroup">Reference</div>
   <div class="tab" data-tab="techniques">Techniques</div>
   <div class="tab" data-tab="species">Species</div>
@@ -12276,7 +12276,11 @@
   </section>
 
   <section class="panel" id="panel-boat">
-    
+    <div class="subtabs" id="vehSubtabs">
+      <div class="subtab active" data-veh="boat">Boat</div>
+      <div class="subtab" data-veh="bakkie">Bakkie</div>
+    </div>
+    <div id="vehBoat">
   <div class="card searchable rodcard">
     <div class="cardhead">
       <span class="badge">BOAT</span>
@@ -12312,7 +12316,32 @@
         <textarea id="noteinput-BOAT" placeholder="Add a note or tip learned from a course, workshop, or a day on the water..." rows="2"></textarea>
         <button class="btn btnAddNote" data-code="BOAT">Add note</button>
       </div>
+    </div></div>
+    <div id="vehBakkie" class="hidden">
+  <div class="card searchable rodcard">
+    <div class="cardhead">
+      <span class="badge">BAKKIE</span>
+      <div class="cardheadtext"><span class="titlewrap"><span class="cardtitle labelText" data-labelkey="setupname_BAKKIE">Bakkie Power System</span><button class="labelEditBtn inline" data-labelkey="setupname_BAKKIE" title="Rename this setup">✎</button></span><div class="cardsub">100Ah lithium house battery, solar, DC-DC charging, fused power panel</div></div>
     </div>
+    <div class="cardbody">
+      <div class="tagline">Bakkie power system. The bakkie runs the fridge and lights and charges most things; the boat battery is boat-only but is light enough to double as a basic power bank. A Tig Fox power station goes with for inside the cabins on fishing, hunting and camping trips.</div>
+      <details open><summary>House Battery</summary><div class="imgwrap"><img class="rodphotoimg" data-imgkey="bakkie_battery" src="images/bakkie_battery.jpg" alt="Bakkie battery box with Anderson plug and breaker"><button class="imgEditBtn" data-imgkey="bakkie_battery" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="bakkie_battery"></div><div class="editblock" data-blockid="BAKKIE_battery"><div class="specrow" data-idx="0"><div class="k">Battery</div><div class="v">100Ah lithium in a diamond-plate aluminium box in the load bay (make/model, BMS continuous limit: to confirm)</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="1"><div class="k">Cut-off</div><div class="v">Circuit breaker on top of the battery box (amp rating: to confirm)</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="2"><div class="k">Connection</div><div class="v">Anderson plug on the battery box</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="3"><div class="k">Monitoring</div><div class="v">Victron SmartShunt (model to confirm)</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="4"><div class="k">Side charge port</div><div class="v">Plug on the box so the battery can be charged by the Victron Blue Smart 12V 25A charger (the same charger that charges the boat battery)</div><button class="rowEditBtn" title="Edit">✎</button></div><button class="addFieldBtn" title="Add a field">+ Add field</button></div></details>
+      <details open><summary>Charging</summary><div class="imgwrap"><img class="rodphotoimg" data-imgkey="bakkie_wiring" src="images/bakkie_wiring.jpg" alt="Orion-Tr Smart DC-DC charger, SmartSolar MPPT and fuse distribution under the canopy"><button class="imgEditBtn" data-imgkey="bakkie_wiring" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="bakkie_wiring"></div><div class="editblock" data-blockid="BAKKIE_charging"><div class="specrow" data-idx="0"><div class="k">Solar controller</div><div class="v">Victron SmartSolar MPPT 75|10</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="1"><div class="k">Solar panel</div><div class="v">Anker 100W folding panel, plugged in when stopped</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="2"><div class="k">DC-DC charger</div><div class="v">Victron Orion-Tr Smart 12|12-18 isolated DC-DC charger. Connected to the start battery manually through a breaker switch; left OFF unless travelling far</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="3"><div class="k">Mains / mobile charging</div><div class="v">Victron Blue Smart 12V 25A charger via the plug on the battery box</div><button class="rowEditBtn" title="Edit">✎</button></div><button class="addFieldBtn" title="Add a field">+ Add field</button></div></details>
+      <details open><summary>Distribution &amp; Andersons</summary><div class="imgwrap"><img class="rodphotoimg" data-imgkey="bakkie_andersons" src="images/bakkie_andersons.jpg" alt="Anderson plug pair to the battery and power panel"><button class="imgEditBtn" data-imgkey="bakkie_andersons" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="bakkie_andersons"></div><div class="editblock" data-blockid="BAKKIE_distribution"><div class="specrow" data-idx="0"><div class="k">Fuse distribution box</div><div class="v">Next to the MPPT, under the canopy</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="1"><div class="k">Fridge</div><div class="v">National Luna 90L fridge, plugs into its own Anderson next to the fuse box</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="2"><div class="k">Anderson pair</div><div class="v">Two Andersons: one goes to the power panel, the other to the battery. Either can be unplugged, e.g. to swap the boat battery in and charge it from the solar panel</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="3"><div class="k">Boat battery</div><div class="v">Has its own plugs on the battery box (see Boat tab)</div><button class="rowEditBtn" title="Edit">✎</button></div><button class="addFieldBtn" title="Add a field">+ Add field</button></div></details>
+      <details open><summary>Canopy Power Panel</summary><div class="imgwrap"><img class="rodphotoimg" data-imgkey="bakkie_panel" src="images/bakkie_panel.jpg" alt="Canopy power panel with fuse box, switches, voltmeter and sockets"><button class="imgEditBtn" data-imgkey="bakkie_panel" title="Replace photo">✎</button><input type="file" accept="image/*" class="imgFileInput" data-imgkey="bakkie_panel"></div><div class="editblock" data-blockid="BAKKIE_canopy"><div class="specrow" data-idx="0"><div class="k">Power panel</div><div class="v">Home-built, fully fused and switched, on aluminium checker plate</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="1"><div class="k">Fuse box</div><div class="v">6-way blade fuse box</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="2"><div class="k">Master switch</div><div class="v">Battery isolator: disconnects the power panel from the battery</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="3"><div class="k">Outputs</div><div class="v">Multiple 12V sockets, Anderson and USB ports, plus a DC voltmeter</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="4"><div class="k">Switches</div><div class="v">6 rocker switches, which also switch the canopy lights</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="5"><div class="k">Inverter</div><div class="v">Ohaona 200W car inverter (2 sockets, QC3.0, USB and Type-C)</div><button class="rowEditBtn" title="Edit">✎</button></div><button class="addFieldBtn" title="Add a field">+ Add field</button></div></details>
+      <details open><summary>Notes</summary><div class="editblock" data-blockid="BAKKIE_notes"><div class="specrow" data-idx="0"><div class="k">Wiring</div><div class="v">Most of the wiring is 16 mm². Fine for the fridge, lights and charging; keep any big new load (several hundred watts and up) on its own thicker lead rather than on this harness</div><button class="rowEditBtn" title="Edit">✎</button></div><div class="specrow" data-idx="1"><div class="k">Power station</div><div class="v">Tig Fox power station, taken inside cabins on fishing, hunting and camping trips</div><button class="rowEditBtn" title="Edit">✎</button></div><button class="addFieldBtn" title="Add a field">+ Add field</button></div></details>
+    </div>
+  </div>
+  
+    <div class="card notescard searchable" data-notesfor="BAKKIE">
+      <div class="cardtitle">Notes &amp; Tips</div>
+      <div class="tagline">Things you pick up from courses, workshops, or your own days on the water. Saved on this device.</div>
+      <div class="noteslist" id="noteslist-BAKKIE"></div>
+      <div class="noteadd">
+        <textarea id="noteinput-BAKKIE" placeholder="Add a note or tip learned from a course, workshop, or a day on the water..." rows="2"></textarea>
+        <button class="btn btnAddNote" data-code="BAKKIE">Add note</button>
+      </div>
+    </div></div>
   </section>
 
   <section class="panel" id="panel-recommend">
@@ -13822,6 +13851,15 @@
     window.scrollTo({top:0, behavior:'instant'});
   }
   tabs.forEach(function(t){ t.addEventListener('click', function(){ activateTab(t.dataset.tab); }); });
+
+  document.querySelectorAll('#vehSubtabs .subtab').forEach(function(t){
+    t.addEventListener('click', function(){
+      var v = t.dataset.veh;
+      document.querySelectorAll('#vehSubtabs .subtab').forEach(function(x){ x.classList.toggle('active', x === t); });
+      document.getElementById('vehBoat').classList.toggle('hidden', v !== 'boat');
+      document.getElementById('vehBakkie').classList.toggle('hidden', v !== 'bakkie');
+    });
+  });
 
   function activateSubtab(type){
     document.querySelectorAll('#freshSubtabs .subtab').forEach(function(x){ x.classList.toggle('active', x.dataset.subtab===type); });
