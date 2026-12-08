@@ -17467,7 +17467,7 @@
   var cloudSyncPending = false;
 
   function isSyncableKey(k){
-    return k === 'packLastSelection' || k.indexOf('rodSetup') === 0 || k.indexOf('gpCompletedMigration_') === 0;
+    return k === 'packLastSelection' || k === 'triggerx_firearms_v1' || k.indexOf('rodSetup') === 0 || k.indexOf('gpCompletedMigration_') === 0;
   }
   function collectSyncableSnapshot(){
     var out = {};
@@ -17608,6 +17608,7 @@
       if(ensureOwnerFixups()) needsPush = true;
       if(needsPush) scheduleCloudPush();
       reapplyPersistedState();
+      if(window.__txReload) window.__txReload();
       setCloudStatus('Synced from OneDrive ✓', false);
       setTimeout(function(){ setCloudStatus('', false); }, 1500);
     }).catch(function(err){
@@ -18446,6 +18447,7 @@
     var panel = document.getElementById('panel-trigger');
     if(!panel) return;
     load(); render();
+    window.__txReload = function(){ editing = null; load(); render(); };
     document.getElementById('txAdd').addEventListener('click', function(){
       var f = {id: nextId()}; list.push(f); editing = f.id; save(); render();
     });
