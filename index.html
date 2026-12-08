@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cast-X">
+<meta name="apple-mobile-web-app-title" content="Outdoor X">
 <meta name="theme-color" content="#12161A">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>Cast-X — Rod Setup Command</title>
+<title>Outdoor X</title>
 <script type="text/javascript" src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js" integrity="sha384-PARf28kmic36Ve+O3DnUerRXFtOQ7ZDqRDGpLcbljly5/N39T2OV3kt3QsWOKeAX" crossorigin="anonymous"></script>
 <style>
   :root{
@@ -645,8 +645,8 @@
   <div class="brandrow">
     <img class="brandmark" src="images/outdoorx_logo.png" alt="Outdoor X">
     <div>
-      <h1>CAST-<span>X</span></h1>
-      <div class="subhead">Outdoor X &middot; Field reference &middot; Xander</div>
+      <h1>OUTDOOR-<span>X</span></h1>
+      <div class="subhead" id="brandSub">Cast-X &middot; Fishing reference &middot; Xander</div>
       <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 08 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
@@ -657,7 +657,7 @@
 </header>
 
 <div class="tabs" id="tabs">
-  <div class="sidebrand"><img src="images/outdoorx_logo.png" alt=""><div><b>CAST-<span>X</span></b><small>Field reference</small></div></div>
+  <div class="sidebrand"><img src="images/outdoorx_logo.png" alt=""><div><b>OUTDOOR-<span>X</span></b><small id="sideSub">Cast-X &middot; Fishing</small></div></div>
   <div class="tab active" data-tab="dashboard">Dashboard</div>
   <div class="tabgroup">Rods</div>
   <div class="tab" data-tab="freshwater">Freshwater</div>
@@ -13806,6 +13806,10 @@
       if(isActive) x.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
     });
     panels.forEach(function(x){x.classList.toggle('active', x.id==='panel-'+code)});
+    var isTx = (code === 'trigger');
+    var sEl = document.getElementById('search'); if(sEl) sEl.placeholder = isTx ? 'Search firearms, loads, optics, calibres...' : 'Search rods, lures, flies, species...';
+    var bs = document.getElementById('brandSub'); if(bs) bs.innerHTML = isTx ? 'Trigger-X &middot; Firearms &amp; reloading &middot; Xander' : 'Cast-X &middot; Fishing reference &middot; Xander';
+    var ss = document.getElementById('sideSub'); if(ss) ss.innerHTML = isTx ? 'Trigger-X &middot; Firearms' : 'Cast-X &middot; Fishing';
     var openedPanel = document.getElementById('panel-'+code); if(openedPanel && typeof collapseAllHeadings === 'function') collapseAllHeadings(openedPanel);
     document.getElementById('search').value='';
     applyFilter('');
@@ -13858,6 +13862,7 @@
       if(match) anyVisible = true;
       if(match && q){
         c.classList.remove('collapsed');
+        if(c.tagName === 'DETAILS') c.open = true;
         c.querySelectorAll('details').forEach(function(d){ d.open = true; });
         var anc = c.closest('details'); while(anc){ anc.open = true; anc = anc.parentElement ? anc.parentElement.closest('details') : null; }
       }
@@ -13878,6 +13883,7 @@
     gsIdx = []; var seen = {};
     document.querySelectorAll('.panel').forEach(function(p){
       var code = p.id.replace('panel-','');
+      if(code === 'trigger') return;
       var tabEl = document.querySelector('.tab[data-tab="' + code + '"]');
       var area = tabEl ? tabEl.textContent.trim() : code;
       p.querySelectorAll('.photoitem, .rodcard, .searchable').forEach(function(el){
@@ -13903,7 +13909,7 @@
   function gsClose(){ if(gsBox){ gsBox.hidden = true; gsBox.innerHTML = ''; } gsCur = []; }
   function gsUpdate(q){
     q = q.trim().toLowerCase();
-    if(q.length < 2){ gsClose(); return; }
+    if(q.length < 2 || (document.querySelector('.panel.active') || {}).id === 'panel-trigger'){ gsClose(); return; }
     if(!gsIdx) gsBuild();
     var toks = q.split(' ').filter(function(x){ return x; });
     var hits = [];
@@ -18408,7 +18414,7 @@
     function card(f){
       var title = esc((f.make || '') + ' ' + (f.model || '')).trim() + ' <span style="opacity:.7;font-weight:400;">' + esc(f.calibre || '') + '</span>';
       if(editing === f.id){
-        return '<div class="card txcard" data-id="' + f.id + '"><div class="cardtitle">' + esc(f.id) + ' &middot; edit</div><div class="txgrid">' +
+        return '<div class="card txcard searchable" data-id="' + f.id + '"><div class="cardtitle">' + esc(f.id) + ' &middot; edit</div><div class="txgrid">' +
           FIELDS.map(function(x){ return field(f, x[0], x[1]); }).join('') +
           '</div><div class="modalbtns"><button class="btn txSave" type="button">Save</button><button class="btn btnGhost txCancel" type="button">Cancel</button><button class="btn btnGhost txDel" type="button">Delete</button></div></div>';
       }
@@ -18434,7 +18440,7 @@
       }
       rows += lic + sec('Other', [['Serial', f.serial],['Notes', f.notes]]);
       var tags = [f.purpose, f.optic, f.suppressor].filter(function(x){ return x; }).map(function(x){ return '<span class="txchip">' + esc(x) + '</span>'; }).join('');
-      return '<details class="card txcard" data-id="' + f.id + '"' + (openSet[f.id] ? ' open' : '') + '><summary class="cardtitle">' + esc(f.id) + ' &middot; ' + title + '<div class="txchips">' + tags + '</div></summary>' + rows +
+      return '<details class="card txcard searchable" data-id="' + f.id + '"' + (openSet[f.id] ? ' open' : '') + '><summary class="cardtitle">' + esc(f.id) + ' &middot; ' + title + '<div class="txchips">' + tags + '</div></summary>' + rows +
         '<div class="modalbtns"><button class="btn btnGhost txEdit" type="button">Edit</button></div></details>';
     }
     function render(){
