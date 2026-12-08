@@ -18360,7 +18360,7 @@
       ['optic','Optic'],['suppressor','Suppressor'],['chassis','Stock / chassis'],['trigger','Trigger'],['sights','Sights'],
       ['barrel','Barrel'],['twist','Twist'],['thread','Muzzle / thread'],['capacity','Capacity'],
       ['weight','Weight'],['length','Overall length'],['finish','Finish'],
-      ['serial','Serial no.'],['mods','Modifications (one per line)'],['notes','Notes']
+      ['serial','Serial no.'],['mods','Modifications (one per line)'],['loads','Reload data - loads (one per line)'],['notes','Notes']
     ];
     var TYPES = ['Rifle','Pistol','Shotgun','Other'];
     var PURPOSES = ['','Sport','Hunting','Self-defence','Hunting + Sport','Sport + Self-defence','Collection'];
@@ -18395,6 +18395,10 @@
         var mv = Array.isArray(f.mods) ? f.mods.join('\n') : '';
         return '<label class="txf txwide"><span>' + label + '</span><textarea rows="4" data-k="mods">' + esc(mv) + '</textarea></label>';
       }
+      if(key === 'loads'){
+        var lv = Array.isArray(f.loads) ? f.loads.join('\n') : '';
+        return '<label class="txf txwide"><span>' + label + '</span><textarea rows="5" data-k="loads">' + esc(lv) + '</textarea></label>';
+      }
       if(key === 'notes'){
         return '<label class="txf txwide"><span>' + label + '</span><textarea rows="3" data-k="notes">' + esc(v) + '</textarea></label>';
       }
@@ -18420,6 +18424,9 @@
       if(Array.isArray(f.mods) && f.mods.length){
         rows += '<div class="txsec">Modifications</div><ul class="txmods">' + f.mods.map(function(m){ return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
       }
+      if(Array.isArray(f.loads) && f.loads.length){
+        rows += '<div class="txsec">Reload data (' + f.loads.length + ')</div><ul class="txmods">' + f.loads.map(function(m){ return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+      }
       var lic = sec('Licence', [['Issued', fmtDate(f.issued)]]);
       if(renew){
         var rr = '<div class="txrow"><span>Renew by</span><b style="' + col + '">' + esc(renew) + '</b></div>';
@@ -18441,6 +18448,7 @@
     function readForm(c){
       var out = {};
       c.querySelectorAll('[data-k]').forEach(function(i){ out[i.dataset.k] = i.value.trim(); });
+      out.loads = (out.loads || '').split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x; });
       out.mods = (out.mods || '').split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x; });
       return out;
     }
