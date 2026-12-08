@@ -625,8 +625,16 @@
   .txgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0;}
   .txf{display:flex;flex-direction:column;font-size:12px;gap:3px;}
   .txf input,.txf select{background:var(--panel2,#1b222c);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:7px;font-size:14px;}
+  .txrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:22px;}
+  .txchips{margin-top:5px;display:flex;flex-wrap:wrap;gap:5px;}
+  .txchip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:rgba(0,183,168,.15);color:var(--accent-text,#00b7a8);}
+  .txcard>summary{cursor:pointer;}
   .txrow{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;}
   .txrow span{opacity:.7;}
+  .txsec{margin:10px 0 2px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent-text,#00b7a8);font-weight:700;}
+  .txmods{margin:4px 0 0 18px;padding:0;font-size:13px;}
+  .txwide{grid-column:1/-1;}
+  .txf textarea{background:var(--panel2,#1b222c);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:7px;font-size:14px;font-family:inherit;}
   .photoitem,.rodcard,.card{scroll-margin-top:calc(var(--topbar-h,54px) + 70px);}
 </style>
 </head>
@@ -639,7 +647,7 @@
     <div>
       <h1>CAST-<span>X</span></h1>
       <div class="subhead">Outdoor X &middot; Field reference &middot; Xander</div>
-      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 07 Dec 2026</div>
+      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 08 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -736,7 +744,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 07 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 08 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -18348,13 +18356,16 @@
     var FIELDS = [
       ['make','Make'],['model','Model'],['calibre','Calibre'],['type','Type'],['action','Action'],
       ['purpose','Purpose'],['issued','Licence issued'],['renewBy','Renew by'],
-      ['optic','Optic'],['suppressor','Suppressor'],['chassis','Chassis / stock'],
-      ['serial','Serial no.'],['notes','Notes']
+      ['optic','Optic'],['suppressor','Suppressor'],['chassis','Stock / chassis'],['trigger','Trigger'],['sights','Sights'],
+      ['barrel','Barrel'],['twist','Twist'],['thread','Muzzle / thread'],['capacity','Capacity'],
+      ['weight','Weight'],['length','Overall length'],['finish','Finish'],
+      ['serial','Serial no.'],['mods','Modifications (one per line)'],['notes','Notes']
     ];
     var TYPES = ['Rifle','Pistol','Shotgun','Other'];
     var PURPOSES = ['','Sport','Hunting','Self-defence','Hunting + Sport','Sport + Self-defence','Collection'];
     var list = [];
     var editing = null;
+    var openSet = {};
     function load(){ try{ list = JSON.parse(localStorage.getItem(KEY) || '[]'); if(!Array.isArray(list)) list = []; }catch(e){ list = []; } }
     function save(){ try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){} }
     function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -18379,6 +18390,13 @@
         var opts = (key === 'type' ? TYPES : PURPOSES).map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
         return '<label class="txf"><span>' + label + '</span><select data-k="' + key + '">' + opts + '</select></label>';
       }
+      if(key === 'mods'){
+        var mv = Array.isArray(f.mods) ? f.mods.join('\n') : '';
+        return '<label class="txf txwide"><span>' + label + '</span><textarea rows="4" data-k="mods">' + esc(mv) + '</textarea></label>';
+      }
+      if(key === 'notes'){
+        return '<label class="txf txwide"><span>' + label + '</span><textarea rows="3" data-k="notes">' + esc(v) + '</textarea></label>';
+      }
       var type = (key === 'issued' || key === 'renewBy') ? 'date' : 'text';
       return '<label class="txf"><span>' + label + '</span><input type="' + type + '" data-k="' + key + '" value="' + esc(v) + '"></label>';
     }
@@ -18392,13 +18410,24 @@
       var dl = daysLeft(f.renewBy);
       var renew = f.renewBy ? fmtDate(f.renewBy) + (dl !== null ? ' (' + dl + ' days)' : '') : '';
       var col = dl === null ? '' : (dl < 90 ? 'color:#ff6b6b;' : (dl < 365 ? 'color:#f0b429;' : 'color:#3ecf8e;'));
-      var rows = [['Type', (f.type || '') + (f.action ? ' - ' + f.action : '')],['Purpose', f.purpose],['Licence issued', fmtDate(f.issued)],
-        ['Optic', f.optic],['Suppressor', f.suppressor],['Chassis / stock', f.chassis],['Serial', f.serial],['Notes', f.notes]]
-        .filter(function(r){ return r[1]; })
-        .map(function(r){ return '<div class="txrow"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('');
-      if(renew) rows += '<div class="txrow"><span>Renew by</span><b style="' + col + '">' + esc(renew) + '</b></div>';
-      return '<div class="card txcard" data-id="' + f.id + '"><div class="cardtitle">' + esc(f.id) + ' &middot; ' + title + '</div>' + rows +
-        '<div class="modalbtns"><button class="btn btnGhost txEdit" type="button">Edit</button></div></div>';
+      function sec(name, pairs){
+        var r = pairs.filter(function(p){ return p[1]; }).map(function(p){ return '<div class="txrow"><span>' + p[0] + '</span><b>' + esc(p[1]) + '</b></div>'; }).join('');
+        return r ? '<div class="txsec">' + name + '</div><div class="txrows">' + r + '</div>' : '';
+      }
+      var rows = sec('Setup', [['Purpose', f.purpose],['Optic', f.optic],['Suppressor', f.suppressor],['Stock / chassis', f.chassis],['Trigger', f.trigger],['Sights', f.sights]]);
+      rows += sec('Specs', [['Type', f.type],['Action', f.action],['Barrel', f.barrel],['Twist', f.twist],['Muzzle / thread', f.thread],['Capacity', f.capacity],['Weight', f.weight],['Length', f.length],['Finish', f.finish]]);
+      if(Array.isArray(f.mods) && f.mods.length){
+        rows += '<div class="txsec">Modifications</div><ul class="txmods">' + f.mods.map(function(m){ return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+      }
+      var lic = sec('Licence', [['Issued', fmtDate(f.issued)]]);
+      if(renew){
+        var rr = '<div class="txrow"><span>Renew by</span><b style="' + col + '">' + esc(renew) + '</b></div>';
+        lic = lic ? lic.replace(/<\/div>$/, rr + '</div>') : '<div class="txsec">Licence</div><div class="txrows">' + rr + '</div>';
+      }
+      rows += lic + sec('Other', [['Serial', f.serial],['Notes', f.notes]]);
+      var tags = [f.purpose, f.optic, f.suppressor].filter(function(x){ return x; }).map(function(x){ return '<span class="txchip">' + esc(x) + '</span>'; }).join('');
+      return '<details class="card txcard" data-id="' + f.id + '"' + (openSet[f.id] ? ' open' : '') + '><summary class="cardtitle">' + esc(f.id) + ' &middot; ' + title + '<div class="txchips">' + tags + '</div></summary>' + rows +
+        '<div class="modalbtns"><button class="btn btnGhost txEdit" type="button">Edit</button></div></details>';
     }
     function render(){
       var el = document.getElementById('txList'); var sm = document.getElementById('txSummary');
@@ -18411,6 +18440,7 @@
     function readForm(c){
       var out = {};
       c.querySelectorAll('[data-k]').forEach(function(i){ out[i.dataset.k] = i.value.trim(); });
+      out.mods = (out.mods || '').split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x; });
       return out;
     }
     var panel = document.getElementById('panel-trigger');
@@ -18419,10 +18449,13 @@
     document.getElementById('txAdd').addEventListener('click', function(){
       var f = {id: nextId()}; list.push(f); editing = f.id; save(); render();
     });
+    panel.addEventListener('toggle', function(e){
+      var t = e.target; if(t && t.classList && t.classList.contains('txcard')) openSet[t.dataset.id] = t.open;
+    }, true);
     panel.addEventListener('click', function(e){
       var c = e.target.closest('.txcard'); if(!c) return;
       var id = c.dataset.id; var f = list.filter(function(x){ return x.id === id; })[0]; if(!f) return;
-      if(e.target.classList.contains('txEdit')){ editing = id; render(); }
+      if(e.target.classList.contains('txEdit')){ editing = id; openSet[id] = true; render(); }
       else if(e.target.classList.contains('txCancel')){ editing = null; render(); }
       else if(e.target.classList.contains('txSave')){ var v = readForm(c); Object.keys(v).forEach(function(k){ f[k] = v[k]; }); editing = null; save(); render(); }
       else if(e.target.classList.contains('txDel')){ if(confirm('Delete ' + id + '?')){ list = list.filter(function(x){ return x.id !== id; }); editing = null; save(); render(); } }
