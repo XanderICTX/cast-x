@@ -17469,7 +17469,7 @@
         }
         if(p.id === 'aqua_birthday_2026-12-11'){
           p.notes = p.notes || [];
-          var aqbText = 'DEBRIEF (logged live, 2026-12-11/12) - birthday weekend at Aqua. 41 counted fish so far (extra smaller fish not counted): Fri 24 + Sat 17. B7 Fenwick 4 (Berkley Havoc green pumpkin 3, G30 1) with phenomenal cast distance on light 4 and 5 inch Senkos and the Fat Senko; B1 Zodias 4 (Fat Senko wacky, weightless) - now a beast with the new line; B3 Villain 2 (G40 Texas); S7 Vengeance 10 (weightless wacky, 4 inch Senko and 5 inch Yum Dinger green); B9 4 (G30 weightless, go-to for Fri); S2 13 and B2 4 on Saturday. S4 Tactical Mission also fished wacky and performed flawlessly. S2 and S3 reel swaps tested and perfect, no change needed. Rods picked at random from the arsenal; none disappointed. A big storm ended Saturday early; may go back Sunday. Batteries: boat battery down to about 82% (little boat use, mostly bank fishing) - exact figure once exported; Bakkie battery export to follow after the solar panel recharges it. Open: colour of the baits caught (G30/G40/Fat Senko/Senko/Dinger/Havoc), split of S7 fish by bait, baits on S2 and B2.';
+          var aqbText = 'DEBRIEF (logged live, 2026-12-11/12) - birthday weekend at Aqua. 42 counted fish so far (extra smaller fish not counted): Fri 25 + Sat 17. B7 Fenwick 4 (Berkley Havoc green pumpkin 3, G30 1) with phenomenal cast distance on light 4 and 5 inch Senkos and the Fat Senko; B1 Zodias 5 (Fat Senko wacky, weightless) - now a beast with the new line; B3 Villain 2 (G40 Texas); S7 Vengeance 10 (weightless wacky, 4 inch Senko and 5 inch Yum Dinger green); B9 4 (G30 weightless, go-to for Fri); S2 13 and B2 4 on Saturday. S4 Tactical Mission also fished wacky and performed flawlessly. S2 and S3 reel swaps tested and perfect, no change needed. Rods picked at random from the arsenal; none disappointed. A big storm ended Saturday early; may go back Sunday. Batteries: boat battery down to about 82% (little boat use, mostly bank fishing) - exact figure once exported; Bakkie battery export to follow after the solar panel recharges it. Open: colour of the baits caught (G30/G40/Fat Senko/Senko/Dinger/Havoc), split of S7 fish by bait, baits on S2 and B2.';
           var aqbN = p.notes.filter(function(x){ return x.id === 'note_aqb_debrief'; })[0];
           if(aqbN){ if(aqbN.text !== aqbText){ aqbN.text = aqbText; changed = true; } }
           else { p.notes.unshift({id:'note_aqb_debrief', text:aqbText}); changed = true; }
@@ -18388,6 +18388,10 @@
     'S2': {trips:1, fish:13, last:'2026-12-12'},
     'B2': {trips:1, fish:4, last:'2026-12-12'},
     'S4': {trips:1, fish:0, last:'2026-12-12'}
+  });
+  // Correction (owner, 2026-12-12): the early Friday count was 8 (B7 3 + B1 5), not 7, so B1 gets 1 more fish (5 total, not 4).
+  seedFieldLogRodIfNeeded('field_report_aqua_birthday_fix_2026-12-12', {
+    'B1': {trips:0, fish:1, last:'2026-12-11'}
   });
   // Owner 2026-12-06: these baits all caught fish (multiple fish each; exact tally not given, so 2 logged each as the minimum).
   seedCatchLogIfNeeded('owner_all_caught_2026-12-06', {
