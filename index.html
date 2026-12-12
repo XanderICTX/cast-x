@@ -12370,7 +12370,24 @@
 
   <section class="panel" id="panel-pack">
     
-    <div class="sectiontitle" style="margin-top:0;">Pre-Trip Packing Checklist</div>
+    
+    <div class="sectiontitle" style="margin-top:0;">Two-Rod Rule</div>
+    <div class="card" id="twoRodCard">
+      <div class="tagline">Always take a <b>spinning rod</b> as the safe rod: effortless, casts light regardless, and works in wind, odd spots or when casting from the chair. Then add <b>one baitcaster</b> for the technique you want to push. Two rods in hand, the rest stay in the car.</div>
+      <div class="txgrid">
+        <label class="txf"><span>1. Spinning rod (safe)</span><select id="twoSpin"><option value="">Pick one</option><option value="TS2">TS2 - Okuma LRF Gen 2 (LRF2-S-562L/M, Dual-Tip) (5.5ft, Dual swap-tip — Green (Light, L) + Orange (Medium, M), both 1-7g (0.04-0.25oz), feel/action difference not weight class, 1-7g)</option><option value="S1">S1 - Sensation Bream Supreme (6ft, Ultra-Light, solid carbon tip, 1-7g)</option><option value="S2">S2 - Berkley Lightning Rod LR562LS (5.5ft, Light / Fast, 0.88-10.6g)</option><option value="S3">S3 - Okuma Avenger (7ft, Medium-Light, 8-20g)</option><option value="S4">S4 - Okuma Tactical Mission TTM-S-702MH (7ft, Medium-Heavy, 7.09-42.5g)</option><option value="S6">S6 - 13 Fishing Fate V3 FV3S71M (7.08ft, Medium / Fast, 5.3-17.7g)</option><option value="TS1">TS1 - Okuma Psycho Stick PS-S-704MHF (7ft, Medium-Heavy / Fast, 7-21g)</option><option value="S7">S7 - Abu Garcia Vengeance Next Generation VNGS56-3 (5.5ft, Light / Medium Fast, 1.77-8.86g)</option><option value="S5">S5 - Pioneer Tiny Terror (4.5ft, Ultra Light, 2-14g)</option></select></label>
+        <label class="txf"><span>2. Baitcaster (technique)</span><select id="twoBait"><option value="">Pick one</option><option value="B3">B3 - Abu Garcia Villain Next Generation VLC66-5 (6.5ft, Medium, 1-piece, 40T carbon, 7.09-17.7g)</option><option value="B1">B1 - Shimano Zodias 167M-S/2 (6.58ft, Ex-Fast, TAFTEC Alpha tip, 4-15g)</option><option value="B2">B2 - Okuma Psycho Stick PS-C-702MH (7ft, Medium-Heavy / Fast, 7.09-21.26g)</option><option value="TB1">TB1 - Okuma Psycho Stick PS-C-704MHF (Travel) (7ft, Medium-Heavy / Fast, 7.09-21.26g)</option><option value="B4">B4 - 13 Fishing Fate Black Gen III FTBC70H2 (7ft, Heavy / Fast, 21.3-85g)</option><option value="B5">B5 - Daiwa Black Series BLKC762H-ZA (7.5ft, Heavy / Fast, 14-42g)</option><option value="B6">B6 - Sensation Magma 7'3" MH Casting, 2-Piece (7.25ft, Medium-Heavy / Fast, 7-21g)</option><option value="B7">B7 - Fenwick HMG GT70M-MF (Older/Classic HMG) (7ft, Medium / Moderate-Fast, 7-28g)</option><option value="B8">B8 - Major Craft MS-1 MSC-WJ731MH/GJ (7.25ft, Medium Heavy / Fast, 10.5-28g)</option><option value="B9">B9 - Daiwa Tatula XT 651LFB (6.42ft, Light / Fast, 1.77-10.6g)</option></select></label>
+        <label class="txf txwide"><span>Technique / limit to push today</span><input type="text" id="twoFocus" placeholder="e.g. weightless wacky accuracy, small cranks"></label>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn" id="twoSave" type="button">Save pick</button>
+        <button class="btn btnGhost" id="twoClear" type="button">Clear</button>
+      </div>
+      <div id="twoSaved" class="tagline" style="margin-top:8px;"></div>
+      <details style="margin-top:8px;"><summary><b>Which spinning rod?</b></summary><div style="padding:4px 0 4px 12px;"><div style="padding:2px 0;"><span style="opacity:.75;">Tight spots, short casts:</span> <b>S5 (4'6")</b></div><div style="padding:2px 0;"><span style="opacity:.75;">Light finesse, small baits:</span> <b>S1 or S2</b></div><div style="padding:2px 0;"><span style="opacity:.75;">All-round light, wacky, Ned:</span> <b>S7</b></div><div style="padding:2px 0;"><span style="opacity:.75;">Distance, open water, more backbone:</span> <b>S3, S6 or TS1</b></div><div style="padding:2px 0;"><span style="opacity:.75;">Heavier cover:</span> <b>S4</b></div></div></details>
+      <details style="margin-top:6px;"><summary><b>Which baitcaster?</b></summary><div style="padding:4px 0 4px 12px;"><div style="padding:2px 0;"><span style="opacity:.75;">Light and accurate, small cranks, pinpoint weightless:</span> <b>B9 or B1</b></div><div style="padding:2px 0;"><span style="opacity:.75;">All-rounder, Texas, jigs:</span> <b>B6 or B8</b></div><div style="padding:2px 0;"><span style="opacity:.75;">Cranks, spinnerbaits, topwater:</span> <b>B3 or B7</b></div><div style="padding:2px 0;"><span style="opacity:.75;">Heavy cover, flipping, pitching:</span> <b>B5</b></div><div style="padding:2px 0;"><span style="opacity:.75;">Frogs, big baits:</span> <b>B4</b></div></div></details>
+    </div>
+    <div class="sectiontitle">Pre-Trip Packing Checklist</div>
     <div class="card"><div class="tagline">Tick every rod going on this trip, then Generate — pulls together the rod + reel, which rod tube or case it travels in, and which tackle boxes actually carry lures tagged for it (the same rod-code tags used everywhere else in the app), so nothing gets left behind on the shelf.</div></div>
     <div class="card">
       <div id="packGroupsWrap"><div class="subsectiontitle" style="margin-top:10px;">Freshwater Spinning</div><div class="builderRoleChips"><label class="rolechip"><input type="checkbox" class="packCheckbox" value="S1"> S1 — Sensation Bream Supreme</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="S2"> S2 — Berkley Lightning Rod LR562LS</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="S3"> S3 — Okuma Avenger</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="S4"> S4 — Okuma Tactical Mission TTM-S-702MH</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="S5"> S5 — Pioneer Tiny Terror</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="S6"> S6 — 13 Fishing Fate V3 FV3S71M</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="S7"> S7 — Abu Garcia Vengeance Next Generation VNGS56-3</label></div><div class="subsectiontitle" style="margin-top:10px;">Freshwater Baitcasting</div><div class="builderRoleChips"><label class="rolechip"><input type="checkbox" class="packCheckbox" value="B1"> B1 — Shimano Zodias 167M-S/2</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="B2"> B2 — Okuma Psycho Stick PS-C-702MH</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="B3"> B3 — Abu Garcia Villain Next Generation VLC66-5</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="B4"> B4 — 13 Fishing Fate Black Gen III FTBC70H2</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="B5"> B5 — Daiwa Black Series BLKC762H-ZA</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="B6"> B6 — Sensation Magma 7'3" MH Casting, 2-Piece</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="B7"> B7 — Fenwick HMG GT70M-MF (Older/Classic HMG)</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="B8"> B8 — Major Craft MS-1 MSC-WJ731MH/GJ</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="B9"> B9 — Daiwa Tatula XT 651LFB</label></div><div class="subsectiontitle" style="margin-top:10px;">Freshwater Travel</div><div class="builderRoleChips"><label class="rolechip"><input type="checkbox" class="packCheckbox" value="TB1"> TB1 — Okuma Psycho Stick PS-C-704MHF (Travel)</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="TS1"> TS1 — Okuma Psycho Stick PS-S-704MHF</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="TS2"> TS2 — Okuma LRF Gen 2 (LRF2-S-562L/M, Dual-Tip)</label></div><div class="subsectiontitle" style="margin-top:10px;">Fly &amp; Tenkara</div><div class="builderRoleChips"><label class="rolechip"><input type="checkbox" class="packCheckbox" value="F1"> F1 — Vision Stillwater Hero² (10'0", #6)</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="F2"> F2 — Okuma Sierra SRF-904-5 (9'0", #5)</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="T1"> T1 — New Tenkara 33573 (telescopic, fixed-line)</label></div><div class="subsectiontitle" style="margin-top:10px;">Coastal / Saltwater</div><div class="builderRoleChips"><label class="rolechip"><input type="checkbox" class="packCheckbox" value="SYS1"> SYS1 — Loomis &amp; Franklin Archipelago STX HMG, 10ft</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="SYS2"> SYS2 — Okuma Wave Power Pro WPP-S-662M (6'6")</label><label class="rolechip"><input type="checkbox" class="packCheckbox" value="SYS3"> SYS3 — 13 Fishing Rely S RSS810MH2 (8'10")</label></div></div>
@@ -17661,6 +17678,7 @@
       if(needsPush) scheduleCloudPush();
       reapplyPersistedState();
       if(window.__txReload) window.__txReload();
+      if(window.__twoRodReload) window.__twoRodReload();
       setCloudStatus('Synced from OneDrive ✓', false);
       setTimeout(function(){ setCloudStatus('', false); }, 1500);
     }).catch(function(err){
@@ -18419,6 +18437,37 @@
   reapplyPersistedState();
   document.querySelectorAll('details').forEach(function(d){ d.open = false; });
   initCloudSync();
+
+  // ===== TWO-ROD RULE (Pack tab): saved pick, synced via the rodSetup* key convention =====
+  (function(){
+    var KEY = 'rodSetupTwoRodPick';
+    var sp = document.getElementById('twoSpin'), bt = document.getElementById('twoBait'), fo = document.getElementById('twoFocus'), sv = document.getElementById('twoSaved');
+    if(!sp || !bt || !fo || !sv) return;
+    function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ return null; } }
+    function opt(sel){ var o = sel.options[sel.selectedIndex]; return o && o.value ? o.textContent : ''; }
+    function show(){
+      var p = load();
+      if(!p || (!p.spin && !p.bait)){ sv.textContent = 'No pick saved yet.'; return; }
+      var t = 'Saved' + (p.date ? ' (' + p.date + ')' : '') + ': ';
+      var parts = [];
+      if(p.spin) parts.push('Spinning: ' + p.spin);
+      if(p.bait) parts.push('Baitcaster: ' + p.bait);
+      if(p.focus) parts.push('Push: ' + p.focus);
+      sv.textContent = t + parts.join(' | ');
+    }
+    var p0 = load();
+    if(p0){ sp.value = p0.spinCode || ''; bt.value = p0.baitCode || ''; fo.value = p0.focus || ''; }
+    show();
+    document.getElementById('twoSave').addEventListener('click', function(){
+      var d = new Date(); var ds = d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      localStorage.setItem(KEY, JSON.stringify({spinCode: sp.value, baitCode: bt.value, spin: opt(sp), bait: opt(bt), focus: fo.value.trim(), date: ds}));
+      show();
+    });
+    document.getElementById('twoClear').addEventListener('click', function(){
+      sp.value = ''; bt.value = ''; fo.value = ''; localStorage.removeItem(KEY); show();
+    });
+    window.__twoRodReload = function(){ var p = load(); sp.value = (p && p.spinCode) || ''; bt.value = (p && p.baitCode) || ''; fo.value = (p && p.focus) || ''; show(); };
+  })();
 
   // ===== TRIGGER-X: firearm register (local to this device only) =====
   (function(){
