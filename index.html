@@ -18412,6 +18412,8 @@
   seedFieldLogRodIfNeeded('field_report_aqua_birthday_fix_2026-12-12', {
     'B1': {trips:0, fish:1, last:'2026-12-11'}
   });
+  // Owner 2026-12-16: S4 was lent to a friend on the birthday weekend; he caught 3 fish on a wacky worm (trip already counted).
+  seedFieldLogRodIfNeeded('field_report_s4_friend_2026-12-12', { 'S4': {trips:0, fish:3, last:'2026-12-12'} });
   // Owner 2026-12-16: B8 was fished on 4 Oct 2026 and caught 2 fish. Skipped if he already tapped it into the per-rod pills.
   (function(){ var d = loadDirectLog().B8; if(d && (d.trips>0 || d.fish>0)) return;
     seedFieldLogRodIfNeeded('field_report_b8_2026-10-04', { 'B8': {trips:1, fish:2, last:'2026-10-04'} }); })();
