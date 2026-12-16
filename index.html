@@ -16744,6 +16744,36 @@
       ]
     };
   }
+  // Weekend trip with the daughter and her friend (no boat, no sleepover): TS2 + TR, two first-fish rods. Owner 2026-12-16.
+  function buildDaughterFriendTS2TRSeedPlan(){
+    return {
+      id: 'daughter_friend_ts2_tr_2026-12-19',
+      rev: 1,
+      name: 'Daughter and Friend - TS2 + TR (first fish)',
+      date: '2026-12-19',
+      type: 'Day trip',
+      conditions: "Relaxed day with your daughter and her friend, bank only, no boat and no sleepover. Water and exact day are still to be confirmed (date is a target, move it). Two rods only: TS2 (Okuma LRF Gen 2 with the Green L and Orange M tips, Reflex UL 500, 10lb braid, 4lb fluoro leader, 1-7g) and TR (5ft 6in Ugly Stik Gold, short pistol grip, Daiwa PR100HL, 20lb braid with a 14lb leader). Goal: TS2 has no fish yet and TR has only a short earlier test (2 fish), so this trip is about getting TS2 its first fish and seeing what TR can do. Keep it fun for the girls first.",
+      setups: [
+        { code:'TS2', gear:gearFor('TS2',["Start on the Orange (M) tip for the girls (more backbone); switch to Green (L) for tiny bites. Pack the spare tip and handle both by the ferrule.","Drag 1.0-1.5lb. Whole lure 1-7g, hook included. Net and pliers."]), f1spool:'floating', lures: [
+          "1. WACKY - Yum 3 inch Dinger (2.8-3.0g) or a 3-4 inch stick worm wacky-rigged on a light weedless hook. A 5 inch weightless worm is at the 7g ceiling: avoid it on this rod.",
+          "2. SMALL JIGHEAD - Trout Magnet Neon kit jigheads (panfish and tilapia style) or a small grub on a light head, slow retrieve.",
+          "3. SHAKY OR NED - McCrawley (6.8g, bare, right at the limit) or a small Ned rig only if bites are tentative."
+        ]},
+        { code:'TR', gear:gearFor('TR',["Check the knot to the 14lb leader. Clip-on tackle box stays packed as it is.","Net, pliers."]), f1spool:'floating', lures: [
+          "1. SKIP - Yamamoto Yamasenko 4 inch weightless (the lightest bait TR casts well), skipped low under overhangs, willows or reeds.",
+          "2. TEXAS - Itty's G30 or G40 on a 1/8-1/4oz bullet with an EWG hook, pitched at cover. These caught on B3 on 11 Dec.",
+          "3. DEAD-STICK - weightless fluke cast and left to sit, watch the braid for the bite (soft tip, low sensitivity).",
+          "4. MOVING BAITS - Berkley SquareBull (12.6g), the kit spinnerbait, or a popper such as the Megabass Popmax (13.7g) to test how TR handles them."
+        ]}
+      ],
+      notes: [
+        {id:'note_dfts_fun', text:"KEEP IT FUN - let each girl hold a rod and make a few casts, change spots when it is slow, and finish while they are still enjoying it."},
+        {id:'note_dfts_goal', text:"WHAT TO REPORT - TS2: fish count and which tip (Green or Orange) caught them. TR: fish count, which bait or technique worked (4 inch Senko skip, Texas G30 or G40, squarebill, popper, dead-stick fluke), how well it skipped and hooked up, and anything it struggled with. Then decide TR's long-term role (idea: Skipping and Tight-Cover Flick Rod)."},
+        {id:'note_dfts_log', text:"LOG - tap Tested and Fish-Caught on the rod card for each fish, and add a short debrief note here afterwards."},
+        {id:'note_dfts_checks', text:"BEFORE YOU GO - confirm the water, access and any rules or permit, licences, weather and wind, sunscreen, water and snacks."}
+      ]
+    };
+  }
   function buildAquaBirthdaySeedPlan(){
     function pack(code, extra){ return gearFor(code, extra || []); }
     return {
@@ -17955,6 +17985,7 @@
   seedGameplanIfNeeded('xfactor_scout_2026-11-13', buildXfScoutSeedPlan());
   seedGameplanIfNeeded('aqua_daughter_2026-12-05', buildAquaDaughterSeedPlan());
   seedGameplanIfNeeded('aqua_birthday_2026-12-11', buildAquaBirthdaySeedPlan());
+  seedGameplanIfNeeded('daughter_friend_ts2_tr_2026-12-19', buildDaughterFriendTS2TRSeedPlan());
   seedGameplanIfNeeded('xfactor_comp_2026-11-14', buildXfCompSeedPlan());
   seedGameplanIfNeeded('xfactor_finesse_cast_2026-11', buildFinesseBaitcasterSeedPlan());
   seedGameplanNotesIfNeeded('xfactor_finesse_link_v2', 'xfactor_compprep_2026-11', [
