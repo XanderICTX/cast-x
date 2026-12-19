@@ -647,7 +647,7 @@
     <div>
       <h1>OUTDOOR-<span>X</span></h1>
       <div class="subhead" id="brandSub">Cast-X &middot; Fishing reference &middot; Xander</div>
-      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 16 Dec 2026</div>
+      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 19 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -744,7 +744,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 16 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 19 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -17987,7 +17987,7 @@
   seedGameplanIfNeeded('aqua_birthday_2026-12-11', buildAquaBirthdaySeedPlan());
   seedGameplanIfNeeded('daughter_friend_ts2_tr_2026-12-19', buildDaughterFriendTS2TRSeedPlan());
   seedGameplanIfNeeded('xfactor_comp_2026-11-14', buildXfCompSeedPlan());
-  seedGameplanIfNeeded('xfactor_finesse_cast_2026-11', buildFinesseBaitcasterSeedPlan());
+  seedGameplanIfNeeded('xfactor_finesse_cast_2026-11',buildFinesseBaitcasterSeedPlan());
   seedGameplanNotesIfNeeded('xfactor_finesse_link_v2', 'xfactor_compprep_2026-11', [
     {id:'note_compprep_finesse_days', text:"THREE TEST DAYS (added 2026-11-02): Day 1 flipping and punching - B5 + B4 (see the B5 + B4 Flipping & Punching Test). Day 2 finesse spinning - S6, S7 and S5. Day 3 finesse baitcasters - B1 and B9. See the matching gameplans."}
   ]);
@@ -18469,6 +18469,15 @@
   ]);
   markGameplansCompletedIfNeeded('corefour_weekend_completed_2026-10-04', ['corefour_weekend_2026-10-03']);
   ensureOwnerFixups();
+  // Owner 2026-12-19: complete all game plans except the upcoming 19/20 Dec Aqua plan (TS2 + TR).
+  (function(){
+    var K = 'gpCompletedMigration_all_except_dfts_2026-12-19';
+    if(localStorage.getItem(K)) return;
+    localStorage.setItem(K, '1');
+    var plans = loadPlans(), ch = false;
+    plans.forEach(function(p){ if(p.id !== 'daughter_friend_ts2_tr_2026-12-19' && !p.completed){ p.completed = true; ch = true; } });
+    if(ch) savePlans(plans);
+  })();
   window.__ensureOwnerFixups = ensureOwnerFixups;
 
   reapplyPersistedState();
