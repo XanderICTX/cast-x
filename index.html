@@ -17812,6 +17812,8 @@
       plans = plans.filter(function(p){ return p.id !== 'xfactor_compprep_2026-11' && p.id !== 'xfactor_comp_2026-11-14'; });
       if(plans.length !== before) changed = true;
       plans.forEach(function(p){
+        // Owner 2026-12-19: every game plan dated before Sun 20 Dec stays complete (a stale OneDrive copy kept reopening them).
+        if(!p.completed && p.date && p.date < '2026-12-20' && p.id !== 'aqua_teach_s1_2026-12-20'){ p.completed = true; changed = true; }
         if(p.setups){ var n = p.setups.length; p.setups = p.setups.filter(function(x){ return x.code !== 'ZB' && x.code !== 'ZB2'; }); if(p.setups.length !== n) changed = true; }
         if(p.notes){ var m = p.notes.length; p.notes = p.notes.filter(function(x){ return x.id !== 'note_zb_baithook'; }); if(p.notes.length !== m) changed = true; }
         if(p.id === 'b5_flipping_test_2026-10-26'){
