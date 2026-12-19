@@ -16774,6 +16774,58 @@
       ]
     };
   }
+  // 2026-12-19 solo test day and 2026-12-20 beginner day, both at Aqua. Owner 2026-12-19. No double quotes in the text.
+  function buildAquaSoloTS2TRSeedPlan(){
+    return {
+      id: 'aqua_solo_ts2_tr_2026-12-19',
+      rev: 1,
+      name: 'Aqua - Solo Test Day, TS2 + TR (Sat 19 Dec)',
+      date: '2026-12-19',
+      type: 'Day trip',
+      conditions: "Just you at Aqua Paradisimo today, bank only. Two rods only: TS2 (Okuma LRF Gen 2 with the Green L and Orange M tips, Reflex UL 500, 10lb braid, 4lb fluoro leader, 1-7g, no fish yet) and TR (5ft 6in Ugly Stik Gold, short pistol grip, Daiwa PR100HL, 20lb braid with a 14lb leader, 2 fish from a short earlier test). Goal: give TS2 its first fish and find out what TR is good at, so tomorrow you know what to expect. Give the carp anglers space.",
+      setups: [
+        { code:'TS2', gear:gearFor('TS2',["Try both tips: Orange (M) first for backbone, Green (L) for tiny bites. Handle the tips by the ferrule.","Drag 1.0-1.5lb. Whole lure 1-7g, hook included."]), f1spool:'floating', lures: [
+          "1. WACKY - Yum 3 inch Dinger (2.8-3.0g) or a 3-4 inch stick worm wacky-rigged on a light weedless hook. A 5 inch weightless worm is at the 7g ceiling.",
+          "2. SMALL JIGHEAD - Trout Magnet Neon kit jigheads or a small grub on a light head, slow retrieve.",
+          "3. SHAKY OR NED - McCrawley (6.8g, bare) or a small Ned rig if bites are tentative."
+        ]},
+        { code:'TR', gear:gearFor('TR',["Check the knot to the 14lb leader. Clip-on tackle box stays as packed."]), f1spool:'floating', lures: [
+          "1. SKIP - Yamamoto Yamasenko 4 inch weightless (the lightest bait TR casts well), skipped low under overhangs, willows or reeds.",
+          "2. TEXAS - Itty's G30 or G40 on a 1/8-1/4oz bullet with an EWG hook, pitched at cover.",
+          "3. DEAD-STICK - weightless fluke cast and left to sit, watch the braid for the bite.",
+          "4. MOVING BAITS - Berkley SquareBull (12.6g), the kit spinnerbait, or a popper such as the Megabass Popmax (13.7g)."
+        ]}
+      ],
+      notes: [
+        {id:'note_asolo_goal', text:"WHAT TO REPORT - TS2: fish count and which tip caught them. TR: fish count, which bait or technique worked (4 inch Senko skip, Texas G30 or G40, squarebill, popper, dead-stick fluke), how it skipped and hooked up, and what it struggled with. Then decide TR's long-term role (idea: Skipping and Tight-Cover Flick Rod)."},
+        {id:'note_asolo_prep', text:"TOMORROW - note anything that helps the beginner day: which bait gets bites easily, which spots are quiet and safe for kids, where the carp anglers are set up."},
+        {id:'note_asolo_log', text:"LOG - tap Tested and Fish-Caught on the rod card for each fish, and add a short debrief note here afterwards."}
+      ]
+    };
+  }
+  function buildAquaTeachS1SeedPlan(){
+    return {
+      id: 'aqua_teach_s1_2026-12-20',
+      rev: 1,
+      name: 'Aqua - Beginner Day with the Kids and Rob (S1, Sun 20 Dec)',
+      date: '2026-12-20',
+      type: 'Day trip',
+      conditions: "Sunday at Aqua Paradisimo with your daughter, two of her friends and Rob (one of the friends dad), who has never fished before. One rod only for you: S1 (Sensation Bream Supreme, 6ft 2-piece ultra-light with a solid tip, 1-7g, 3-10lb line), the same rod as Rob has, so you can show him on identical gear. Your job is to teach, not to fish: keep your own rod down most of the time. TS2 and TR are being tested on Saturday, so you will know what they do.",
+      setups: [
+        { code:'S1', gear:gearFor('S1',["Same rod as Rob: set his drag and check his knot the same way as yours.","Spare hooks and jigheads, pliers, a net, forceps for hook removal, and a first-aid kit."]), f1spool:'floating', lures: [
+          "1. EASIEST BITES FIRST - a small jighead and grub or Trout Magnet under a float or retrieved slowly near the bank, for the quickest first fish.",
+          "2. WACKY - a 3 inch Yum Dinger (2.8-3.0g) wacky-rigged on a light weedless hook, cast and left to fall beside cover.",
+          "3. DEMO BAIT - the one bait you show Rob how to cast, retrieve and set the hook with; keep it simple and stick to one."
+        ]}
+      ],
+      notes: [
+        {id:'note_ateach_basics', text:"TEACHING ORDER - 1) hook safety: eyes, hats, glasses, look behind before every cast. 2) holding the rod and the bail, a short underhand cast first. 3) a slow, steady retrieve. 4) when a fish takes: lift the tip and keep it bent, do not horse it. 5) landing, wet hands and returning the fish. Let the kids catch their first fish before you worry about technique."},
+        {id:'note_ateach_rob', text:"ROB - same rod as S1, so cast one of your own next to him and he can copy the grip and the motion. Keep sessions short, let him choose when to swap spots, and celebrate the first bite."},
+        {id:'note_ateach_log', text:"LOG - note each fish (who, rod, bait, spot, time) and add a debrief note here afterwards. Tap Tested and Fish-Caught on S1 for any fish it catches."},
+        {id:'note_ateach_checks', text:"BEFORE YOU GO - Aqua access and rules, where the carp anglers are set up, sunscreen, hats, water, snacks, a shaded spot, and a plan for the first fish photo."}
+      ]
+    };
+  }
   function buildAquaBirthdaySeedPlan(){
     function pack(code, extra){ return gearFor(code, extra || []); }
     return {
@@ -17986,6 +18038,8 @@
   seedGameplanIfNeeded('aqua_daughter_2026-12-05', buildAquaDaughterSeedPlan());
   seedGameplanIfNeeded('aqua_birthday_2026-12-11', buildAquaBirthdaySeedPlan());
   seedGameplanIfNeeded('daughter_friend_ts2_tr_2026-12-19', buildDaughterFriendTS2TRSeedPlan());
+  seedGameplanIfNeeded('aqua_solo_ts2_tr_2026-12-19', buildAquaSoloTS2TRSeedPlan());
+  seedGameplanIfNeeded('aqua_teach_s1_2026-12-20', buildAquaTeachS1SeedPlan());
   seedGameplanIfNeeded('xfactor_comp_2026-11-14', buildXfCompSeedPlan());
   seedGameplanIfNeeded('xfactor_finesse_cast_2026-11',buildFinesseBaitcasterSeedPlan());
   seedGameplanNotesIfNeeded('xfactor_finesse_link_v2', 'xfactor_compprep_2026-11', [
@@ -18475,7 +18529,7 @@
     if(localStorage.getItem(K)) return;
     localStorage.setItem(K, '1');
     var plans = loadPlans(), ch = false;
-    plans.forEach(function(p){ if(p.id !== 'daughter_friend_ts2_tr_2026-12-19' && !p.completed){ p.completed = true; ch = true; } });
+    plans.forEach(function(p){ if(['daughter_friend_ts2_tr_2026-12-19','aqua_solo_ts2_tr_2026-12-19','aqua_teach_s1_2026-12-20'].indexOf(p.id) === -1 && !p.completed){ p.completed = true; ch = true; } });
     if(ch) savePlans(plans);
   })();
   window.__ensureOwnerFixups = ensureOwnerFixups;
