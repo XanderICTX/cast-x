@@ -84,6 +84,14 @@
      fly, via the card's left-border accent) — these two add the other two layers asked
      for: role = why this rod exists (ROLE_TAG), status = how proven it is (auto-derived from the
      existing confidence text, not hand-maintained separately). */
+  .qcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;}
+  .qcgrid label{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:var(--text-dim);gap:3px;}
+  .qcgrid .qcwide{grid-column:1/-1;}
+  .qcgrid .qcchk{flex-direction:row;align-items:center;gap:6px;}
+  .qcgrid input,.qcgrid select{background:var(--bg);color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:7px 8px;font-size:13px;}
+  .qcgrid .qcchk input{width:auto;}
+  .qcrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px solid rgba(255,255,255,.08);font-size:12px;}
+  .qcrow button{background:none;border:1px solid rgba(255,255,255,.25);color:inherit;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;}
   .lurewt{margin-left:8px;font-size:10px;font-weight:600;color:var(--accent-text);letter-spacing:.2px;white-space:nowrap;vertical-align:middle;opacity:.9;}
   .rolebadges{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;}
   .rolebadges:empty{display:none;}
@@ -12627,6 +12635,22 @@
       <span class="colorlegenditem"><span class="colorlegendswatch" style="background:var(--type-saltwater);"></span>Saltwater</span>
       <span class="colorlegenditem"><span class="colorlegendswatch" style="background:var(--type-travel);"></span>Travel</span>
     </div>
+    <div class="card" id="quickCatchCard">
+      <div class="cardtitle" style="margin-bottom:6px;">Log a catch</div>
+      <div class="tagline" style="margin-bottom:8px;">One entry updates the rod's fish count, its trip count, the bait tick and this list. Pick the rod and bait, enter how many, tap Add.</div>
+      <div class="qcgrid">
+        <label>Date<input type="date" id="qcDate"></label>
+        <label>Rod<select id="qcRod"></select></label>
+        <label class="qcwide">Bait (type to search, or write your own)<input type="text" id="qcBait" list="qcBaitList" autocomplete="off" placeholder="e.g. Itty G40 Green Pumpkin"></label>
+        <datalist id="qcBaitList"></datalist>
+        <label>Fish<input type="number" id="qcCount" min="1" value="1"></label>
+        <label class="qcchk"><input type="checkbox" id="qcTrip" checked> Count as a new trip for this rod</label>
+        <label class="qcwide">Note (optional)<input type="text" id="qcNote" placeholder="spot, rig, weight, how it fished"></label>
+      </div>
+      <button type="button" class="subtab active" id="qcAdd" style="margin-top:8px;">Add catch</button>
+      <span id="qcMsg" class="tagline" style="margin-left:8px;"></span>
+      <div id="qcHistory" style="margin-top:10px;"></div>
+    </div>
     <div class="card"><div class="tagline">Trips are pulled from the 🎣 trip counter on every Grab &amp; Go combo, credited to every rod in that combo. Fish come from each rod's own Fish-Caught pill and the field reports (e.g. the Aqua birthday weekend), credited only to the rod that caught them. Lure-level 🐟 ticks no longer add to rod totals. Nothing new to log here — sorted by whichever rod's been idle longest.</div></div>
     <div class="card"><div id="rotationTableWrap"></div></div>
   </section>
@@ -15026,6 +15050,82 @@
     // full page reload — easy to read as "the pill doesn't work at all". Now kept in sync live.
     hydrateTestedCaughtPills();
   }
+  // ---------------- QUICK CATCH ENTRY (Rotation tab) ----------------
+  // One form updates: the rod's direct log (fish and optionally a trip), the bait's catch tick (when the bait
+  // is picked from the list), and a short history with Undo. Stored in rodSetupCatchEntries (syncs to OneDrive).
+  var QC_KEY = 'rodSetupCatchEntries';
+  function qcLoad(){ try { return JSON.parse(localStorage.getItem(QC_KEY)) || []; } catch(e){ return []; } }
+  function qcSave(a){ localStorage.setItem(QC_KEY, JSON.stringify(a)); }
+  var qcBaitMap = {};
+  function qcBuildBaits(){
+    var dl = document.getElementById('qcBaitList'); if(!dl) return;
+    var seen = {}; var html = '';
+    document.querySelectorAll('.catchBtn[data-catchkey]').forEach(function(b){
+      var key = b.dataset.catchkey; if(seen[key]) return; seen[key] = 1;
+      var host = b.closest('.photoitem, tr'); if(!host) return;
+      var txt = (host.innerText || host.textContent || '').replace(/\s+/g, ' ').replace(/[\u{1F41F}\u2713\u2715\u270E]/gu, '').trim();
+      var label = txt.split(' \u2014 ')[0].slice(0, 90).trim();
+      if(!label || qcBaitMap[label]) return;
+      qcBaitMap[label] = key;
+      html += '<option value="' + label.replace(/"/g, '&quot;') + '">';
+    });
+    dl.innerHTML = html;
+  }
+  function qcRender(){
+    var box = document.getElementById('qcHistory'); if(!box) return;
+    var a = qcLoad().slice(-8).reverse();
+    if(!a.length){ box.innerHTML = '<div class="tagline">No catches logged here yet.</div>'; return; }
+    box.innerHTML = a.map(function(e){
+      return '<div class="qcrow"><span>' + escHtml(e.date) + ' &middot; <b>' + escHtml(e.rod) + '</b> &middot; ' + e.count + ' fish' + (e.trip ? ' (+1 trip)' : '') + (e.baitLabel ? ' &middot; ' + escHtml(e.baitLabel) : '') + (e.note ? ' &middot; ' + escHtml(e.note) : '') + '</span><button type="button" data-qcundo="' + e.id + '">Undo</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-qcundo]').forEach(function(btn){ btn.addEventListener('click', function(){ qcUndo(btn.dataset.qcundo); }); });
+  }
+  function qcRefresh(code, baitKey){
+    refreshRotation();
+    if(baitKey) renderCatchBadge(baitKey);
+    qcRender();
+  }
+  function qcAdd(){
+    var date = document.getElementById('qcDate').value || new Date().toISOString().slice(0, 10);
+    var rod = document.getElementById('qcRod').value;
+    var baitLabel = document.getElementById('qcBait').value.trim();
+    var count = parseInt(document.getElementById('qcCount').value, 10) || 0;
+    var trip = document.getElementById('qcTrip').checked;
+    var note = document.getElementById('qcNote').value.trim();
+    var msg = document.getElementById('qcMsg');
+    if(!rod || count < 1){ msg.textContent = 'Pick a rod and enter at least 1 fish.'; return; }
+    var baitKey = qcBaitMap[baitLabel] || null;
+    var d = loadDirectLog(); var e = d[rod] || {trips:0, fish:0, last:null};
+    e.fish += count; if(trip) e.trips += 1; if(!e.last || date > e.last) e.last = date;
+    d[rod] = e; saveDirectLog(d);
+    if(baitKey){ var c = loadCatchLog(); var ce = c[baitKey] || {count:0, last:null}; ce.count += count; ce.last = date; c[baitKey] = ce; saveCatchLog(c); }
+    var list = qcLoad();
+    list.push({id: String(Date.now()), date: date, rod: rod, baitKey: baitKey, baitLabel: baitLabel, count: count, trip: trip, note: note});
+    qcSave(list);
+    msg.textContent = 'Added: ' + count + ' fish on ' + rod + (baitKey ? ' (bait ticked)' : '') + '.';
+    document.getElementById('qcCount').value = 1; document.getElementById('qcNote').value = '';
+    document.getElementById('qcTrip').checked = false;
+    qcRefresh(rod, baitKey);
+  }
+  function qcUndo(id){
+    var list = qcLoad(); var idx = -1;
+    list.forEach(function(x, i){ if(x.id === id) idx = i; });
+    if(idx < 0) return;
+    var x = list.splice(idx, 1)[0]; qcSave(list);
+    var d = loadDirectLog(); var e = d[x.rod];
+    if(e){ e.fish = Math.max(0, (e.fish||0) - x.count); if(x.trip) e.trips = Math.max(0, (e.trips||0) - 1); d[x.rod] = e; saveDirectLog(d); }
+    if(x.baitKey){ var c = loadCatchLog(); var ce = c[x.baitKey]; if(ce){ ce.count = Math.max(0, ce.count - x.count); if(ce.count === 0) delete c[x.baitKey]; saveCatchLog(c); } }
+    document.getElementById('qcMsg').textContent = 'Removed that entry.';
+    qcRefresh(x.rod, x.baitKey);
+  }
+  function qcInit(){
+    var sel = document.getElementById('qcRod'); if(!sel) return;
+    sel.innerHTML = ALL_RODS_FOR_PLAN.map(function(r){ return '<option value="' + r.code + '">' + escHtml(r.code) + ' - ' + escHtml(r.name) + '</option>'; }).join('');
+    document.getElementById('qcDate').value = new Date().toISOString().slice(0, 10);
+    qcBuildBaits(); qcRender();
+    document.getElementById('qcAdd').addEventListener('click', qcAdd);
+  }
+  window.__qcReload = function(){ qcRender(); };
   // ---------------- DASHBOARD ROTATION ALERTS (client-side, reads same localStorage as Rotation tab) ----------------
   function renderDashboardAlerts(){
     var wrap = document.getElementById('dashboardRotationAlerts');
@@ -18033,6 +18133,7 @@
       reapplyPersistedState();
       if(window.__txReload) window.__txReload();
       if(window.__twoRodReload) window.__twoRodReload();
+      if(window.__qcReload) window.__qcReload();
       setCloudStatus('Synced from OneDrive ✓', false);
       setTimeout(function(){ setCloudStatus('', false); }, 1500);
     }).catch(function(err){
@@ -18258,6 +18359,7 @@
   collapseAllHeadings(document);
   fixB0B3PhotoSwapIfNeeded();
   syncTopbarHeightVar();
+  qcInit();
   seedGameplanIfNeeded('xfactor_2026-08-10', buildXFactorSeedPlan());
   seedGameplanIfNeeded('aquaparadisimo_2026-08-30', buildAquaParadisimoSeedPlan());
   // s0b6_test_2026-09-05 seed call removed 2026-09 at the user's request — see removal call below.
