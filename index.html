@@ -12641,6 +12641,7 @@
       <div class="qcgrid">
         <label>Date<input type="date" id="qcDate"></label>
         <label>Rod<select id="qcRod"></select></label>
+        <label class="qcwide">Game plan (so the plan shows its catches)<select id="qcPlan"></select></label>
         <label class="qcwide">Bait (type to search, or write your own)<input type="text" id="qcBait" list="qcBaitList" autocomplete="off" placeholder="e.g. Itty G40 Green Pumpkin"></label>
         <datalist id="qcBaitList"></datalist>
         <label>Fish<input type="number" id="qcCount" min="1" value="1"></label>
@@ -15080,8 +15081,25 @@
     }).join('');
     box.querySelectorAll('[data-qcundo]').forEach(function(btn){ btn.addEventListener('click', function(){ qcUndo(btn.dataset.qcundo); }); });
   }
+  function qcPlanOptions(){
+    var sel = document.getElementById('qcPlan'); if(!sel) return;
+    var date = document.getElementById('qcDate').value, plans = loadPlans(), keep = sel.value;
+    var html = '<option value="">(no game plan)</option>';
+    plans.forEach(function(p){ html += '<option value="' + p.id + '">' + escHtml(p.date || '') + ' - ' + escHtml(p.name) + '</option>'; });
+    sel.innerHTML = html;
+    var pick = keep;
+    if(!pick){ var m = plans.filter(function(p){ return p.date === date; })[0]; if(m) pick = m.id; }
+    sel.value = pick || '';
+  }
+  function qcPlanTally(planId){
+    var list = qcLoad().filter(function(x){ return x.planId === planId; });
+    if(!list.length) return '';
+    var fish = 0, rods = {}; list.forEach(function(x){ fish += x.count; rods[x.rod] = (rods[x.rod]||0) + x.count; });
+    return '<div class="techhow"><span class="lbl">Catches logged</span> ' + fish + ' fish &middot; ' + Object.keys(rods).map(function(r){ return escHtml(r) + ' ' + rods[r]; }).join(', ') + '</div>';
+  }
   function qcRefresh(code, baitKey){
     refreshRotation();
+    renderPlans();
     if(baitKey) renderCatchBadge(baitKey);
     qcRender();
   }
@@ -15095,12 +15113,13 @@
     var msg = document.getElementById('qcMsg');
     if(!rod || count < 1){ msg.textContent = 'Pick a rod and enter at least 1 fish.'; return; }
     var baitKey = qcBaitMap[baitLabel] || null;
+    var planId = document.getElementById('qcPlan').value || '';
     var d = loadDirectLog(); var e = d[rod] || {trips:0, fish:0, last:null};
     e.fish += count; if(trip) e.trips += 1; if(!e.last || date > e.last) e.last = date;
     d[rod] = e; saveDirectLog(d);
     if(baitKey){ var c = loadCatchLog(); var ce = c[baitKey] || {count:0, last:null}; ce.count += count; ce.last = date; c[baitKey] = ce; saveCatchLog(c); }
     var list = qcLoad();
-    list.push({id: String(Date.now()), date: date, rod: rod, baitKey: baitKey, baitLabel: baitLabel, count: count, trip: trip, note: note});
+    list.push({id: String(Date.now()), date: date, rod: rod, baitKey: baitKey, baitLabel: baitLabel, planId: planId, count: count, trip: trip, note: note});
     qcSave(list);
     msg.textContent = 'Added: ' + count + ' fish on ' + rod + (baitKey ? ' (bait ticked)' : '') + '.';
     document.getElementById('qcCount').value = 1; document.getElementById('qcNote').value = '';
@@ -15122,7 +15141,8 @@
     var sel = document.getElementById('qcRod'); if(!sel) return;
     sel.innerHTML = ALL_RODS_FOR_PLAN.map(function(r){ return '<option value="' + r.code + '">' + escHtml(r.code) + ' - ' + escHtml(r.name) + '</option>'; }).join('');
     document.getElementById('qcDate').value = new Date().toISOString().slice(0, 10);
-    qcBuildBaits(); qcRender();
+    qcBuildBaits(); qcPlanOptions(); qcRender();
+    document.getElementById('qcDate').addEventListener('change', function(){ document.getElementById('qcPlan').value = ''; qcPlanOptions(); });
     document.getElementById('qcAdd').addEventListener('click', qcAdd);
   }
   window.__qcReload = function(){ qcRender(); };
@@ -16535,7 +16555,7 @@
     return '<div class="techblock"><div class="techtitle">' + escHtml(gpSetupName(s.code)) + '</div>' + extra + '</div>';
   }
   function planCardHTML(plan){
-    var body = (plan.setups||[]).map(planSetupHTML).join('');
+    var body = ((typeof qcPlanTally === 'function') ? qcPlanTally(plan.id) : '') + (plan.setups||[]).map(planSetupHTML).join('');
     var notes = plan.notes || [];
     var notesHtml = notes.length ? notes.map(function(n){
       return '<div class="noteitem">' + escHtml(n.text) + '<div class="notemeta"><span>' + escHtml(n.date) + '</span><button class="delPlanNote" data-planid="' + plan.id + '" data-noteid="' + n.id + '">Remove</button></div></div>';
