@@ -12646,11 +12646,17 @@
         <datalist id="qcBaitList"></datalist>
         <label>Fish<input type="number" id="qcCount" min="1" value="1"></label>
         <label class="qcchk"><input type="checkbox" id="qcTrip" checked> Count as a new trip for this rod</label>
+        <label>Time<input type="time" id="qcTime"></label>
+        <label>Weight (g, optional)<input type="number" id="qcWeight" min="0" placeholder="only fish over 200g"></label>
+        <label>Water temp C<input type="number" id="qcWater" step="0.1" placeholder="optional"></label>
+        <label>Air temp C<input type="number" id="qcAir" step="0.1" placeholder="optional"></label>
+        <label class="qcwide">Spot (name or landmark) <span style="font-weight:400;">&nbsp;<button type="button" id="qcGps" class="subtab" style="padding:2px 8px;">Use my location</button> <span id="qcGpsMsg"></span></span><input type="text" id="qcSpot" placeholder="e.g. willow bank, dam wall"></label>
         <label class="qcwide">Note (optional)<input type="text" id="qcNote" placeholder="spot, rig, weight, how it fished"></label>
       </div>
       <button type="button" class="subtab active" id="qcAdd" style="margin-top:8px;">Add catch</button>
       <span id="qcMsg" class="tagline" style="margin-left:8px;"></span>
       <div id="qcHistory" style="margin-top:10px;"></div>
+      <div id="qcInsights" style="margin-top:12px;"></div>
     </div>
     <div class="card"><div class="tagline">Trips are pulled from the 🎣 trip counter on every Grab &amp; Go combo, credited to every rod in that combo. Fish come from each rod's own Fish-Caught pill and the field reports (e.g. the Aqua birthday weekend), credited only to the rod that caught them. Lure-level 🐟 ticks no longer add to rod totals. Nothing new to log here — sorted by whichever rod's been idle longest.</div></div>
     <div class="card"><div id="rotationTableWrap"></div></div>
@@ -15058,6 +15064,7 @@
   function qcLoad(){ try { return JSON.parse(localStorage.getItem(QC_KEY)) || []; } catch(e){ return []; } }
   function qcSave(a){ localStorage.setItem(QC_KEY, JSON.stringify(a)); }
   var qcBaitMap = {};
+  var qcGpsPos = null;
   function qcBuildBaits(){
     var dl = document.getElementById('qcBaitList'); if(!dl) return;
     var seen = {}; var html = '';
@@ -15077,7 +15084,7 @@
     var a = qcLoad().slice(-8).reverse();
     if(!a.length){ box.innerHTML = '<div class="tagline">No catches logged here yet.</div>'; return; }
     box.innerHTML = a.map(function(e){
-      return '<div class="qcrow"><span>' + escHtml(e.date) + ' &middot; <b>' + escHtml(e.rod) + '</b> &middot; ' + e.count + ' fish' + (e.trip ? ' (+1 trip)' : '') + (e.baitLabel ? ' &middot; ' + escHtml(e.baitLabel) : '') + (e.note ? ' &middot; ' + escHtml(e.note) : '') + '</span><button type="button" data-qcundo="' + e.id + '">Undo</button></div>';
+      return '<div class="qcrow"><span>' + escHtml(e.date) + ' &middot; <b>' + escHtml(e.rod) + '</b> &middot; ' + e.count + ' fish' + (e.trip ? ' (+1 trip)' : '') + (e.time ? ' ' + escHtml(e.time) : '') + (e.weight ? ' &middot; ' + e.weight + ' g' : '') + (e.waterTemp != null ? ' &middot; water ' + e.waterTemp + 'C' : '') + (e.airTemp != null ? ' &middot; air ' + e.airTemp + 'C' : '') + (e.spot ? ' &middot; ' + escHtml(e.spot) : '') + (e.gps ? ' &middot; <a href="https://www.google.com/maps?q=' + e.gps.lat + ',' + e.gps.lon + '" target="_blank" rel="noopener">map</a>' : '') + (e.baitLabel ? ' &middot; ' + escHtml(e.baitLabel) : '') + (e.note ? ' &middot; ' + escHtml(e.note) : '') + '</span><button type="button" data-qcundo="' + e.id + '">Undo</button></div>';
     }).join('');
     box.querySelectorAll('[data-qcundo]').forEach(function(btn){ btn.addEventListener('click', function(){ qcUndo(btn.dataset.qcundo); }); });
   }
@@ -15097,11 +15104,38 @@
     var fish = 0, rods = {}; list.forEach(function(x){ fish += x.count; rods[x.rod] = (rods[x.rod]||0) + x.count; });
     return '<div class="techhow"><span class="lbl">Catches logged</span> ' + fish + ' fish &middot; ' + Object.keys(rods).map(function(r){ return escHtml(r) + ' ' + rods[r]; }).join(', ') + '</div>';
   }
+  function qcInsights(){
+    var box = document.getElementById('qcInsights'); if(!box) return;
+    var a = qcLoad();
+    if(a.length < 1){ box.innerHTML = ''; return; }
+    var total = 0, hours = {Dawn:0, Morning:0, Midday:0, Afternoon:0, Evening:0}, spots = {}, big = [], wmin = null, wmax = null;
+    a.forEach(function(e){
+      total += e.count;
+      if(e.time){
+        var h = parseInt(e.time.slice(0, 2), 10);
+        var b = h < 8 ? 'Dawn' : (h < 11 ? 'Morning' : (h < 14 ? 'Midday' : (h < 17 ? 'Afternoon' : 'Evening')));
+        hours[b] += e.count;
+      }
+      var sp = e.spot || (e.gps ? (e.gps.lat.toFixed(3) + ', ' + e.gps.lon.toFixed(3)) : '');
+      if(sp){ spots[sp] = (spots[sp] || 0) + e.count; }
+      if(e.weight) big.push(e);
+      if(e.waterTemp != null){ if(wmin === null || e.waterTemp < wmin) wmin = e.waterTemp; if(wmax === null || e.waterTemp > wmax) wmax = e.waterTemp; }
+    });
+    big.sort(function(x, y){ return y.weight - x.weight; });
+    var h = '<div class="cardtitle" style="font-size:13px;">What the log shows (' + total + ' fish logged here)</div>';
+    var hs = Object.keys(hours).filter(function(k){ return hours[k]; }).map(function(k){ return k + ' ' + hours[k]; });
+    if(hs.length) h += '<div class="techhow"><span class="lbl">By time of day</span> ' + hs.join(' &middot; ') + '</div>';
+    var ss = Object.keys(spots).sort(function(x, y){ return spots[y] - spots[x]; }).slice(0, 5).map(function(k){ return escHtml(k) + ' ' + spots[k]; });
+    if(ss.length) h += '<div class="techhow"><span class="lbl">Best spots</span> ' + ss.join(' &middot; ') + '</div>';
+    if(big.length) h += '<div class="techhow"><span class="lbl">Biggest</span> ' + big.slice(0, 5).map(function(e){ return e.weight + ' g (' + escHtml(e.rod) + ', ' + escHtml(e.date) + ')'; }).join(' &middot; ') + '</div>';
+    if(wmin !== null) h += '<div class="techhow"><span class="lbl">Water temp on catches</span> ' + (wmin === wmax ? wmin + 'C' : wmin + ' to ' + wmax + 'C') + '</div>';
+    box.innerHTML = h;
+  }
   function qcRefresh(code, baitKey){
     refreshRotation();
     renderPlans();
     if(baitKey) renderCatchBadge(baitKey);
-    qcRender();
+    qcRender(); qcInsights();
   }
   function qcAdd(){
     var date = document.getElementById('qcDate').value || new Date().toISOString().slice(0, 10);
@@ -15114,16 +15148,21 @@
     if(!rod || count < 1){ msg.textContent = 'Pick a rod and enter at least 1 fish.'; return; }
     var baitKey = qcBaitMap[baitLabel] || null;
     var planId = document.getElementById('qcPlan').value || '';
+    var tm = document.getElementById('qcTime').value || '';
+    var wt = parseFloat(document.getElementById('qcWeight').value) || 0;
+    var wtemp = document.getElementById('qcWater').value, atemp = document.getElementById('qcAir').value;
+    var spot = document.getElementById('qcSpot').value.trim();
     var d = loadDirectLog(); var e = d[rod] || {trips:0, fish:0, last:null};
     e.fish += count; if(trip) e.trips += 1; if(!e.last || date > e.last) e.last = date;
     d[rod] = e; saveDirectLog(d);
     if(baitKey){ var c = loadCatchLog(); var ce = c[baitKey] || {count:0, last:null}; ce.count += count; ce.last = date; c[baitKey] = ce; saveCatchLog(c); }
     var list = qcLoad();
-    list.push({id: String(Date.now()), date: date, rod: rod, baitKey: baitKey, baitLabel: baitLabel, planId: planId, count: count, trip: trip, note: note});
+    list.push({id: String(Date.now()), date: date, rod: rod, baitKey: baitKey, baitLabel: baitLabel, planId: planId, time: tm, weight: wt, waterTemp: wtemp === '' ? null : parseFloat(wtemp), airTemp: atemp === '' ? null : parseFloat(atemp), spot: spot, gps: qcGpsPos, count: count, trip: trip, note: note});
     qcSave(list);
     msg.textContent = 'Added: ' + count + ' fish on ' + rod + (baitKey ? ' (bait ticked)' : '') + '.';
-    document.getElementById('qcCount').value = 1; document.getElementById('qcNote').value = '';
+    document.getElementById('qcCount').value = 1; document.getElementById('qcNote').value = ''; document.getElementById('qcWeight').value = '';
     document.getElementById('qcTrip').checked = false;
+    qcGpsPos = null; document.getElementById('qcGpsMsg').textContent = '';
     qcRefresh(rod, baitKey);
   }
   function qcUndo(id){
@@ -15141,9 +15180,19 @@
     var sel = document.getElementById('qcRod'); if(!sel) return;
     sel.innerHTML = ALL_RODS_FOR_PLAN.map(function(r){ return '<option value="' + r.code + '">' + escHtml(r.code) + ' - ' + escHtml(r.name) + '</option>'; }).join('');
     document.getElementById('qcDate').value = new Date().toISOString().slice(0, 10);
-    qcBuildBaits(); qcPlanOptions(); qcRender();
+    qcBuildBaits(); qcPlanOptions(); qcRender(); qcInsights();
     document.getElementById('qcDate').addEventListener('change', function(){ document.getElementById('qcPlan').value = ''; qcPlanOptions(); });
     document.getElementById('qcAdd').addEventListener('click', qcAdd);
+    var now = new Date(); document.getElementById('qcTime').value = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    document.getElementById('qcGps').addEventListener('click', function(){
+      var m = document.getElementById('qcGpsMsg');
+      if(!navigator.geolocation){ m.textContent = 'No GPS on this device.'; return; }
+      m.textContent = 'Getting location...';
+      navigator.geolocation.getCurrentPosition(function(pos){
+        qcGpsPos = {lat: Math.round(pos.coords.latitude * 100000) / 100000, lon: Math.round(pos.coords.longitude * 100000) / 100000};
+        m.textContent = 'Saved ' + qcGpsPos.lat + ', ' + qcGpsPos.lon;
+      }, function(){ m.textContent = 'Could not get location.'; }, {enableHighAccuracy: true, timeout: 15000});
+    });
   }
   window.__qcReload = function(){ qcRender(); };
   // ---------------- DASHBOARD ROTATION ALERTS (client-side, reads same localStorage as Rotation tab) ----------------
