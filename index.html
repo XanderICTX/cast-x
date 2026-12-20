@@ -18996,8 +18996,18 @@
     qcRender(); qcInsights();
   })();
   seedGameplanNotesIfNeeded('aqua_teach_baits_v1', 'aqua_teach_s1_2026-12-20', [
-    {id:'note_ateach_baits', text:"BAITS THAT CAUGHT ON S1 (owner, 2026-12-20) - 4 inch Senko, Fat Senko, Itty's G30, Zoom Double Ringer and a 5 inch YUM Dinger. Colours and per-bait counts not recorded yet."}
+    {id:'note_ateach_baits', text:"BAITS THAT CAUGHT ON S1 (owner, 2026-12-20) - Yamamoto Yamasenko 4 inch in Watermelon w/ Gold & Black Flake and Baby Bass, Yamamoto Fat Senko 4 inch in Tilapia Magic and Watermelon w/ Black Flake, Itty's G30 Green Pumpkin Special, Zoom Super Salt Plus Double Ringer 4 inch in Watermelon Seed and Watermelon Red, YUM Dinger 5 inch Elders Magic. Per-bait counts not recorded."}
   ]);
+  seedCatchLogIfNeeded('aqua_teach_baits_2026-12-20', {
+    'sp_yama_senko4_watermelon_goldblack': {count:1, last:'2026-12-20'},
+    'sp_yama_senko4_babybass': {count:1, last:'2026-12-20'},
+    'sp_yama_fatsenko4_tilapiamagic': {count:1, last:'2026-12-20'},
+    'sp_yama_fatsenko4_wm_blkflk': {count:1, last:'2026-12-20'},
+    'sp_ittys_g30_gpspecial': {count:1, last:'2026-12-20'},
+    'sp_zoom_doubleringer4_wmseed': {count:1, last:'2026-12-20'},
+    'sp_zoom_doubleringer4_wmred': {count:1, last:'2026-12-20'},
+    'sp_yum_dinger5_eldersmagic': {count:1, last:'2026-12-20'}
+  });
   ensureOwnerFixups();
   // Owner 2026-12-19: complete all game plans except the upcoming 19/20 Dec Aqua plan (TS2 + B10).
   (function(){
