@@ -15099,7 +15099,7 @@
     sel.value = pick || '';
   }
   function qcPlanTally(planId){
-    var list = qcLoad().filter(function(x){ return x.planId === planId; });
+    var list = qcLoad().filter(function(x){ return x.planId === planId && !x.noCount; });
     if(!list.length) return '';
     var fish = 0, rods = {}; list.forEach(function(x){ fish += x.count; rods[x.rod] = (rods[x.rod]||0) + x.count; });
     return '<div class="techhow"><span class="lbl">Catches logged</span> ' + fish + ' fish &middot; ' + Object.keys(rods).map(function(r){ return escHtml(r) + ' ' + rods[r]; }).join(', ') + '</div>';
@@ -15110,6 +15110,8 @@
     if(a.length < 1){ box.innerHTML = ''; return; }
     var total = 0, hours = {Dawn:0, Morning:0, Midday:0, Afternoon:0, Evening:0}, spots = {}, big = [], wmin = null, wmax = null;
     a.forEach(function(e){
+      if(e.weight) big.push(e);
+      if(e.noCount) return;
       total += e.count;
       if(e.time){
         var h = parseInt(e.time.slice(0, 2), 10);
@@ -15118,7 +15120,6 @@
       }
       var sp = e.spot || (e.gps ? (e.gps.lat.toFixed(3) + ', ' + e.gps.lon.toFixed(3)) : '');
       if(sp){ spots[sp] = (spots[sp] || 0) + e.count; }
-      if(e.weight) big.push(e);
       if(e.waterTemp != null){ if(wmin === null || e.waterTemp < wmin) wmin = e.waterTemp; if(wmax === null || e.waterTemp > wmax) wmax = e.waterTemp; }
     });
     big.sort(function(x, y){ return y.weight - x.weight; });
@@ -15170,9 +15171,9 @@
     list.forEach(function(x, i){ if(x.id === id) idx = i; });
     if(idx < 0) return;
     var x = list.splice(idx, 1)[0]; qcSave(list);
-    var d = loadDirectLog(); var e = d[x.rod];
+    var d = loadDirectLog(); var e = x.noCount ? null : d[x.rod];
     if(e){ e.fish = Math.max(0, (e.fish||0) - x.count); if(x.trip) e.trips = Math.max(0, (e.trips||0) - 1); d[x.rod] = e; saveDirectLog(d); }
-    if(x.baitKey){ var c = loadCatchLog(); var ce = c[x.baitKey]; if(ce){ ce.count = Math.max(0, ce.count - x.count); if(ce.count === 0) delete c[x.baitKey]; saveCatchLog(c); } }
+    if(x.baitKey && !x.noCount){ var c = loadCatchLog(); var ce = c[x.baitKey]; if(ce){ ce.count = Math.max(0, ce.count - x.count); if(ce.count === 0) delete c[x.baitKey]; saveCatchLog(c); } }
     document.getElementById('qcMsg').textContent = 'Removed that entry.';
     qcRefresh(x.rod, x.baitKey);
   }
@@ -18984,6 +18985,15 @@
   seedGameplanNotesIfNeeded('aqua_teach_debrief_v1', 'aqua_teach_s1_2026-12-20', [
     {id:'note_ateach_debrief', text:"DEBRIEF (2026-12-20) - S1 (Sensation Bream Supreme) caught 14 fish, owner verdict: epic. Baits, the girls' catches and how Rob got on not recorded yet."}
   ]);
+  // Owner 2026-12-20: one of the 14 S1 fish was a 700g bass. Recorded as a weight entry only (the fish is already counted in the 14).
+  (function(){
+    var FK = 'rodSetupCatchEntrySeed_s1_700g_2026-12-20';
+    if(localStorage.getItem(FK)) return;
+    localStorage.setItem(FK, '1');
+    var list = qcLoad();
+    list.push({id:'seed_s1_700g_2026-12-20', date:'2026-12-20', rod:'S1', baitKey:null, baitLabel:'', planId:'aqua_teach_s1_2026-12-20', time:'', weight:700, waterTemp:null, airTemp:null, spot:'Aqua Paradisimo', gps:null, count:1, trip:false, noCount:true, note:'700g bass, one of the 14 fish on S1'});
+    qcSave(list);
+  })();
   ensureOwnerFixups();
   // Owner 2026-12-19: complete all game plans except the upcoming 19/20 Dec Aqua plan (TS2 + B10).
   (function(){
