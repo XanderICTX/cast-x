@@ -656,7 +656,7 @@
     <div>
       <h1>OUTDOOR-<span>X</span></h1>
       <div class="subhead" id="brandSub">Cast-X &middot; Fishing reference &middot; Xander</div>
-      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 19 Dec 2026</div>
+      <div class="headerstats">25 rods &middot; 24 reels &middot; 50 combos &middot; updated 20 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -753,7 +753,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 19 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 20 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -17981,8 +17981,8 @@
       plans = plans.filter(function(p){ return p.id !== 'xfactor_compprep_2026-11' && p.id !== 'xfactor_comp_2026-11-14'; });
       if(plans.length !== before) changed = true;
       plans.forEach(function(p){
-        // Owner 2026-12-19: every game plan dated before Sun 20 Dec stays complete (a stale OneDrive copy kept reopening them).
-        if(!p.completed && p.date && p.date < '2026-12-20' && p.id !== 'aqua_teach_s1_2026-12-20'){ p.completed = true; changed = true; }
+        // Owner 2026-12-19: every game plan dated up to and including Sun 20 Dec stays complete (a stale OneDrive copy kept reopening them).
+        if(!p.completed && p.date && p.date < '2026-12-21'){ p.completed = true; changed = true; }
         if(p.setups){ var n = p.setups.length; p.setups = p.setups.filter(function(x){ return x.code !== 'ZB' && x.code !== 'ZB2'; }); if(p.setups.length !== n) changed = true; }
         if(p.notes){ var m = p.notes.length; p.notes = p.notes.filter(function(x){ return x.id !== 'note_zb_baithook'; }); if(p.notes.length !== m) changed = true; }
         if(p.id === 'b5_flipping_test_2026-10-26'){
@@ -18976,6 +18976,13 @@
   });
   seedGameplanNotesIfNeeded('aqua_solo_debrief_v1', 'aqua_solo_ts2_tr_2026-12-19', [
     {id:'note_asolo_debrief', text:"DEBRIEF (2026-12-19) - 18 fish. TS2: 9, all on a 4 inch wacky worm. B10: 9 (5 on Itty's G40, 2 on YUM Christie Critter Bama Magic, 2 on Berkley Havoc Devil Spear June Bug Red Fleck). TS2 verdict: stays the travel finesse rod, no advantage over the other light rods, worst bite feel of any of them (the bright tip helps), casts and fishes fine. B10 verdict: fantastic lazy-fishing rod, one-handed with the pistol grip, flicks easily, mid-range distance with the Daiwa reel, great in tight cover."}
+  ]);
+  // Owner 2026-12-20: Sunday beginner day at Aqua, S1 (Bream Supreme) caught 14 fish.
+  seedFieldLogRodIfNeeded('field_report_aqua_teach_2026-12-20', {
+    'S1': {trips:1, fish:14, last:'2026-12-20'}
+  });
+  seedGameplanNotesIfNeeded('aqua_teach_debrief_v1', 'aqua_teach_s1_2026-12-20', [
+    {id:'note_ateach_debrief', text:"DEBRIEF (2026-12-20) - S1 (Sensation Bream Supreme) caught 14 fish, owner verdict: epic. Baits, the girls' catches and how Rob got on not recorded yet."}
   ]);
   ensureOwnerFixups();
   // Owner 2026-12-19: complete all game plans except the upcoming 19/20 Dec Aqua plan (TS2 + B10).
