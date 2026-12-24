@@ -14397,7 +14397,7 @@
     
     <div class="card searchable">
       <div class="cardtitle">Field observation - 2026-12-23 (Aqua Paradisimo): wind, murky water and fish chasing moving baits</div>
-      <p class="how">Strong wind with small waves on the lake, and the water was muddy brown for the first time the owner has seen it there (could not see the bottom). A hard day to fish, but the fish chased and attacked moving baits aggressively: first-ever crankbait fish (3) and first-ever paddle-tail fish (2) in one day, plus 7 on stick worms. The owner could feel a change in the water and in the bite, but cannot tell if it was the wind, the murky water or the season, so treat it as a single-day observation. Water temperature was not measured, but by feel it was warmer than body temperature. The owner saw small baitfish on the bank, and further up the bank bigger bass were chasing and eating smaller bass and fish (not where he was fishing, as the wind was pushing the water about a lot and it was murky). The owner stopped fishing at 13:00 and the rain started at 14:40, so all the fishing was in the hours before a storm arrived (a second storm followed that evening), which may have played a part. The owner has also seen bass jumping to catch dragonflies off the water over the last week and a half, so fish are looking up for insects; worth trying topwater (B7 walking baits and poppers are still untested) and noting the result. Worth testing moving baits again in similar wind and stained water.</p>
+      <p class="how">Strong wind with small waves on the lake, and the water was muddy brown for the first time the owner has seen it there (could not see the bottom). A hard day to fish, but the fish chased and attacked moving baits aggressively: first-ever crankbait fish (3) and first-ever paddle-tail fish (2) in one day, plus 7 on stick worms. The owner could feel a change in the water and in the bite, but cannot tell if it was the wind, the murky water or the season, so treat it as a single-day observation. Water temperature was not measured, but by feel it was warmer than body temperature. The owner saw small baitfish on the bank, and further up the bank bigger bass were chasing and eating smaller bass and fish (not where he was fishing, as the wind was pushing the water about a lot and it was murky). The owner stopped fishing at 13:00 and the rain started at 14:40, so all the fishing was in the hours before a storm arrived (a second storm followed that evening), which may have played a part. Owner follow-up (2026-12-24): after he came back a massive storm hit, and a cold front followed overnight, with temperatures falling from over 30C to under 15C. His reading is that a big pressure change (a drop ahead of the storm, or a spike with the front) is what the fish sensed, which would fit the aggressive feeding before the weather turned. This is his inference, not a measurement (no barometer reading was logged). Worth logging the barometer on future trips to test it, and expect a slower bite after a cold front like this. The owner has also seen bass jumping to catch dragonflies off the water over the last week and a half, so fish are looking up for insects; worth trying topwater (B7 walking baits and poppers are still untested) and noting the result. Worth testing moving baits again in similar wind and stained water.</p>
     </div>
     <div class="card searchable">
       <div class="cardtitle">Gear lesson - reel-to-rod pairing matters (field-confirmed 2026-12-05, Aqua)</div>
@@ -16870,7 +16870,25 @@
     var h = '';
     h += '<div class="sectiontitle">Best bets</div><div class="card">' + (best.length ? best.map(rowHTML).join('') : '<div class="tagline">Nothing matched. Try fewer filters or clear the rod selection.</div>') + '</div>';
     if(test.length) h += '<div class="sectiontitle">Worth testing</div><div class="card"><div class="tagline">These fit the conditions but have not been field-tested yet.</div>' + test.map(rowHTML).join('') + '</div>';
+    h += wormDesignHTML();
     out.innerHTML = h;
+  }
+  // Best rig by worm design (owner's research, 2026-12-24): shown under Worth testing.
+  var WORM_DESIGN = [
+    ['sp_zoomtrick_babybass','Zoom Trick Worm (6.5")','Buoyant, un-salted plastic with a smooth, segmented straight tail','Weightless / Floating Worm (or light Shaky Head)','The high buoyancy keeps it near the surface for erratic twitching over grass and docks, or standing straight up on a shaky head.'],
+    ['sp_straight_money','Berkley PowerBait Straight Money (5"-7")','Firmer plastic density, flat belly, and a widened spade tail','Neko Rig (or Shaky Head)','Designed by Skeet Reese specifically for the Neko rig; the firmer body collapses and springs back faster when twitched, while the spade tail catches water.'],
+    ['sp_roboworm_straight6','Roboworm Straight Tail (4.5"-6")','Ultra-soft, hand-poured plastic with triple-color pours','Drop Shot (nose-hooked)','Because the plastic is so supple, suspending it horizontally on a drop shot lets the slightest water current or rod tremor make the tail quiver naturally.'],
+    ['sp_shaky_snake','Berkley PowerBait Shaky Snake (5" or 7" Magnum)','Beefed-up head with a heavily ribbed rear half','Shaky Head','The thick head holds a screw-lock keeper without tearing, while the deep ribs displace extra water and disperse PowerBait scent on bottom-bouncing retrieves.'],
+    ['sp_bounceworm_wmred','6th Sense Bounce Worm (3.0"-6.7")','Tapered body ending in a bulbous, responsive tail','Wacky / Neko / Ned Rig','The bulbous tip gives the ends extra weight and momentum, creating a rhythmic bouncing shimmy on the fall when hooked in the middle.']
+  ];
+  function wormDesignHTML(){
+    return '<div class="sectiontitle">Worth testing: best rig by worm design</div><div class="card" style="overflow-x:auto;"><table class="wormdesign" style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th>Worm</th><th>Key design feature</th><th>#1 best rig</th><th>Why it excels</th></tr></thead><tbody>' +
+      WORM_DESIGN.map(function(r){
+        return '<tr><td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);"><b>' + recoEsc(r[1]) + '</b><br><button type="button" class="btn btnGhost recoFind" data-find="' + recoEsc(r[0]) + '">Find in app</button></td>' +
+          '<td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);">' + recoEsc(r[2]) + '</td>' +
+          '<td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);"><b>' + recoEsc(r[3]) + '</b></td>' +
+          '<td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);">' + recoEsc(r[4]) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
   }
   function recoFind(key){
     activateTab('lures');
