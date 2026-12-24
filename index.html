@@ -733,6 +733,8 @@
       <div class="hubn">50</div><div class="hubt">Grab &amp; Go</div><div class="hubp">Ready-made rod, reel and lure combos</div></div>
       <div class="hubcard" data-goto="recommend" role="button" tabindex="0">
       <div class="hubn"></div><div class="hubt">Recommend</div><div class="hubp">Rank your baits for today's conditions</div></div>
+      <div class="hubcard" data-goto="recommend" data-scroll="toTryNext" role="button" tabindex="0">
+      <div class="hubn"></div><div class="hubt">To Try</div><div class="hubp">New techniques and lures to try next</div></div>
       <div class="hubcard" data-goto="waters" role="button" tabindex="0">
       <div class="hubn"></div><div class="hubt">Waters</div><div class="hubp">Dam and venue notes, seasons and session log</div></div>
       <div class="hubcard" data-goto="gameplan" role="button" tabindex="0">
@@ -16486,12 +16488,12 @@
   document.addEventListener('click', function(e){
     if(gsBox && !gsBox.hidden && !(e.target.closest && e.target.closest('.searchbar'))) gsClose();
     var g = e.target.closest ? e.target.closest('[data-goto]') : null;
-    if(g){ activateTab(g.dataset.goto); }
+    if(g){ activateTab(g.dataset.goto); if(g.dataset.scroll){ var sid = g.dataset.scroll; setTimeout(function(){ var t = document.getElementById(sid); if(t){ revealEl(t); if(headLevel(t) && t.classList.contains('headCollapsed')) setHeadCollapsed(t, false); t.scrollIntoView({block:'start'}); } }, 150); } }
   });
   document.addEventListener('keydown', function(e){
     if(e.key === 'Enter' || e.key === ' '){
       var g = e.target.closest ? e.target.closest('[data-goto]') : null;
-      if(g){ e.preventDefault(); activateTab(g.dataset.goto); }
+      if(g){ e.preventDefault(); g.click(); }
     }
   });
   // ---------------- COLLAPSIBLE HEADINGS ----------------
@@ -16542,7 +16544,7 @@
   function collapseAllHeadings(root){
     var heads = Array.prototype.slice.call((root || document).querySelectorAll('.sectiontitle, .subsectiontitle'));
     // Headings the owner wants open by default (2026-11-02). They still fold when tapped.
-    var KEEP_OPEN = ['jump to', 'your tackle in numbers', 'arsenal master plan', 'rotation', 'smart recommendations', 'best bets', 'worth testing', 'waters', 'saved gameplans', 'pre-trip packing checklist', 'optimal lure weight by rod setup'];
+    var KEEP_OPEN = ['jump to', 'your tackle in numbers', 'arsenal master plan', 'rotation', 'smart recommendations', 'best bets', 'to try', 'to try: techniques and lures to try next', 'waters', 'saved gameplans', 'pre-trip packing checklist', 'optimal lure weight by rod setup'];
     heads.forEach(function(h){
       if(h.dataset.hinit) return;
       h.dataset.hinit = '1';
@@ -16869,21 +16871,42 @@
     }
     var h = '';
     h += '<div class="sectiontitle">Best bets</div><div class="card">' + (best.length ? best.map(rowHTML).join('') : '<div class="tagline">Nothing matched. Try fewer filters or clear the rod selection.</div>') + '</div>';
-    if(test.length) h += '<div class="sectiontitle">Worth testing</div><div class="card"><div class="tagline">These fit the conditions but have not been field-tested yet.</div>' + test.map(rowHTML).join('') + '</div>';
     h += wormDesignHTML();
     out.innerHTML = h;
   }
   // Best rig by worm design (owner's research, 2026-12-24): shown under Worth testing.
   var WORM_DESIGN = [
+    ['#','Worm designs (from your research)'],
     ['sp_zoomtrick_babybass','Zoom Trick Worm (6.5")','Buoyant, un-salted plastic with a smooth, segmented straight tail','Weightless / Floating Worm (or light Shaky Head)','The high buoyancy keeps it near the surface for erratic twitching over grass and docks, or standing straight up on a shaky head.'],
     ['sp_straight_money','Berkley PowerBait Straight Money (5"-7")','Firmer plastic density, flat belly, and a widened spade tail','Neko Rig (or Shaky Head)','Designed by Skeet Reese specifically for the Neko rig; the firmer body collapses and springs back faster when twitched, while the spade tail catches water.'],
     ['sp_roboworm_straight6','Roboworm Straight Tail (4.5"-6")','Ultra-soft, hand-poured plastic with triple-color pours','Drop Shot (nose-hooked)','Because the plastic is so supple, suspending it horizontally on a drop shot lets the slightest water current or rod tremor make the tail quiver naturally.'],
     ['sp_shaky_snake','Berkley PowerBait Shaky Snake (5" or 7" Magnum)','Beefed-up head with a heavily ribbed rear half','Shaky Head','The thick head holds a screw-lock keeper without tearing, while the deep ribs displace extra water and disperse PowerBait scent on bottom-bouncing retrieves.'],
-    ['sp_bounceworm_wmred','6th Sense Bounce Worm (3.0"-6.7")','Tapered body ending in a bulbous, responsive tail','Wacky / Neko / Ned Rig','The bulbous tip gives the ends extra weight and momentum, creating a rhythmic bouncing shimmy on the fall when hooked in the middle.']
+    ['sp_bounceworm_wmred','6th Sense Bounce Worm (3.0"-6.7")','Tapered body ending in a bulbous, responsive tail','Wacky / Neko / Ned Rig','The bulbous tip gives the ends extra weight and momentum, creating a rhythmic bouncing shimmy on the fall when hooked in the middle.'],
+    ['#','Heavy Texas: flipping and punching'],
+    ['sp_yama_yamacraw4_wmred','Yamamoto Yama Craw (4"), Watermelon Red','Compact craw made for thick cover (6 per pack)','Punch rig: 14g (1/2oz) tungsten bullet pegged, 4/0 or 5/0 BKK flipping hook','The compact body and claws slide through mats and brush without hanging, and the heavy bullet drives it to the bottom of the cover. Tungsten bullets are in Kaida 3, flipping hooks in Kaida 1.'],
+    ['sp_havoc_hawkhawg5','Berkley Havoc Hawk Hawg (5"), Green Pumpkin Blue','Larger creature bait with multiple appendages','Flipping Texas rig: 7-14g bullet, 4/0 EWG hook, pitched to docks and laydowns','The bulky profile gives a big silhouette and a slow, appendage-flapping fall for pitching to wood, then letting it sit.'],
+    ['sp_cleanupcraw_candybug','Rapala CrushCity CleanUp Craw (3.5")','Craw with claws that flap on the fall','Heavy free rig / Jika-style: bullet 14g, hook 3/0 to 4/0','A free rig lets the bullet slide so the craw falls freely and the weight stays on the bottom. Hop it and let it sit near rocks and the base of weeds.'],
+    ['sp_zoom_lizard6_junebugchart','Zoom Super Salt Plus Lizard (6"), Junebug Chartreuse (or YUM Lizard 6")','Long body with a curled tail and two short legs','Carolina rig: 14g (1/2oz) bullet, bead, swivel, 2-3ft leader, 3/0 hook','The weight stays on the bottom while the lizard floats and glides above it; drag it slowly over flats and drop-offs. Beads and swivels are in the kit.'],
+    ['#','Ned rigs'],
+    ['sp_nedmonster','Zortex Nedmonster (3")','Small, buoyant body with a tail','Standard Ned: 1.7g or 3.5g (2/0 or 3/0) mushroom head','The bait stands up off the bottom, so the tail waves while the head sits still. Drag, hop and pause on sand and hard bottom. Ned heads are in Kaida 2 and Kaida 3.'],
+    ['sp_yama_nedsenko3_babybass','Yamamoto Ned Senko-Floater (3"), Baby Bass','Floating stick worm made for Ned rigs','Ned rig on a 2/0 mushroom head (1.7g)','It floats, so the tail stays high even on a light head; fish it very slowly and let it sit.'],
+    ['sp_yama_slinko325_gpblackflake','Yamamoto Slinko (3.25")','Floating, ribbed stick','Ned rig, or shaky head on a 1/8oz head','The ribbing and buoyancy keep it moving on a slow retrieve, and the Ned head holds the front down.'],
+    ['sp_zman_finesse_trd','Z-Man Finesse TRD (2.75"), Meat Dog','Buoyant, durable Z-Man plastic','Ned / TRD rig on a light mushroom head','The buoyant body stands the tail up, and the tough plastic lasts through many fish.'],
+    ['#','Other rigs and baits to try'],
+    ['sp_evergreen_bowworm','Evergreen Bow Worm (4.2"), #133','Very light finesse worm (1.5g)','Ultra-light drop shot: 3.7g (0.13oz) weight, small hook, nose-hooked','At 1.5g it quivers on the slightest tension, so use it when fish are shut down after the cold front.'],
+    ['sp_saucyswimmer_gppearl','Googan Saucy Swimmer (3.8"), Green Pumpkin Pearl','Swimbait body with a paddle tail','Weedless swimbait hook: BKK Titan Driver 2/0 or 3/0, or a Damiki Mausrin jighead','Steady retrieve just above weed tops, then pause and let it fall for follow-up bites. Titan Driver hooks are in Kaida 1, the Damiki in Kaida 3.'],
+    ['sp_tiddler_watermelon','McArthy Tiddler (5"), Watermelon (or Zoom Super Fluke)','Soft jerkbait body (fluke style)','Weightless on a 3/0 EWG hook, twitch-and-pause','Rig it weedless and twitch it so it darts and then slowly sinks over grass and shallow flats, much like a soft jerkbait.'],
+    ['sp_buzzgill_babybluegill','6th Sense BuzzGill, Baby Bluegill','Soft topwater buzz toad','Buzz it across weed tops and open pockets on a weedless hook','Bass have been jumping for dragonflies, so fish are looking up. Steady retrieve, slow enough to keep it on top.'],
+    ['sp_pb_hollowbelly5_brownchart','Berkley PowerBait Hollow Belly (5"), Brown Chartreuse','Hollow-belly swimbait','Weedless swimbait hook, hook point pushed into the belly','The hollow belly collapses when a fish bites, which exposes the hook. Fish it over weed tops with a slow roll.'],
+    ['#','Predator 1: spinnerbaits, chatterbaits and jigs (trailers)'],
+    ['crop_jackhammer_blackblue','Z-Man ChatterBait Jack Hammer (3/8oz), Black/Blue','Bladed jig with a vibrating blade','Trail with a McArthy Paddle Tail (3") in Olive Pearl or Money','Steady retrieve, ticking weed tops and rock, then a short pause. The paddle tail adds kick behind the blade.'],
+    ['crop_grassherojig_gp','Googan Grass Hero Swim Jig (3/8oz) and Dirty Jigs Compact Swim Jig','Skirted swim jigs','Swim through grass with a YUM Covert Trailer or Zoom Speed Craw trailer','Slow swim just over the weed tops and bounce it off cover; the trailer gives the skirt more bulk.'],
+    ['crop_jig_heavy','Bass Hunter and Keitech tungsten jigs, Dirty Jigs finesse jig','Flipping and finesse jigs','Trail with a Yama Craw or CleanUp Craw, pitch to cover and hop','Drag and hop on the bottom, pausing at cover; match the trailer size to the jig weight.']
   ];
   function wormDesignHTML(){
-    return '<div class="sectiontitle">Worth testing: best rig by worm design</div><div class="card" style="overflow-x:auto;"><table class="wormdesign" style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th>Worm</th><th>Key design feature</th><th>#1 best rig</th><th>Why it excels</th></tr></thead><tbody>' +
+    return '<div class="sectiontitle" id="toTryNext">To Try: techniques and lures to try next</div><div class="card" style="overflow-x:auto;"><table class="wormdesign" style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th>Worm</th><th>Key design feature</th><th>#1 best rig</th><th>Why it excels</th></tr></thead><tbody>' +
       WORM_DESIGN.map(function(r){
+        if(r[0] === '#') return '<tr><td colspan="4" style="padding:10px 8px 4px;border-top:2px solid var(--border-strong);color:var(--accent-text);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:12px;">' + recoEsc(r[1]) + '</td></tr>';
         return '<tr><td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);"><b>' + recoEsc(r[1]) + '</b><br><button type="button" class="btn btnGhost recoFind" data-find="' + recoEsc(r[0]) + '">Find in app</button></td>' +
           '<td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);">' + recoEsc(r[2]) + '</td>' +
           '<td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);"><b>' + recoEsc(r[3]) + '</b></td>' +
