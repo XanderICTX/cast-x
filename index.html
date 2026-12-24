@@ -763,7 +763,7 @@
       <div class="hubtile"><b>35</b><span>Untested baits</span></div>
       <div class="hubtile"><b>25</b><span>Reels</span></div>
     </div>
-    <div class="sectiontitle">To Try</div><div class="card" id="toTryCard"><div class="tagline">Techniques, lures and rigs you want to try. Tick one off once you have tried it. Saved on this device and synced with your other data.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;"><select id="ttKind" class="ttin"><option>Technique</option><option>Lure</option><option>Rig</option><option>Other</option></select><input id="ttText" class="ttin" style="flex:1 1 220px;" placeholder="e.g. shaky head with a Trick Worm" maxlength="300"><input id="ttRod" class="ttin" style="width:90px;" placeholder="Rod" maxlength="12"><button class="btn" type="button" id="ttAdd">Add</button></div><div id="ttList"></div></div>
+    <div class="sectiontitle">To Try</div><div class="card" id="toTryCard"><div class="tagline">Techniques, lures and rigs you want to try. Tap Proficient once you are comfortable with it; leave it if you need more time. Saved on this device and synced with your other data.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;"><select id="ttKind" class="ttin"><option>Technique</option><option>Lure</option><option>Rig</option><option>Other</option></select><input id="ttText" class="ttin" style="flex:1 1 220px;" placeholder="e.g. shaky head with a Trick Worm" maxlength="300"><input id="ttRod" class="ttin" style="width:90px;" placeholder="Rod" maxlength="12"><button class="btn" type="button" id="ttAdd">Add</button></div><div id="ttList"></div><div id="ttSuggestDash" style="margin-top:12px;border-top:1px solid var(--border);padding-top:8px;"></div></div>
     
     <div class="card searchable">
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -16922,15 +16922,16 @@
     renderSuggest();
   }
   function renderSuggest(){
-    var box = document.getElementById('ttSuggest'); if(!box) return;
+    var boxes = ['ttSuggest','ttSuggestDash'].map(function(i){ return document.getElementById(i); }).filter(function(b){ return !!b; }); if(!boxes.length) return;
     var pool = GUIDE_RIGS.filter(function(r){ return !r.c && !/wacky|texas/i.test(r.rig) && !(window.castxToTryHas && window.castxToTryHas(r.p + ': ' + r.rig)) && !(window.castxIsProf && window.castxIsProf(r.p + ': ' + r.rig)); });
     var pick = [];
     while(pick.length < 8 && pool.length){ pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); }
-    box.innerHTML = '<div class="tagline">Ideas from your Soft Plastic Guide: rigs you have not caught on yet (wacky and Texas left out). Tap + To Try to add one to your list, or Shuffle for more.</div>' +
+    var html = '<div class="tagline">Ideas from your Soft Plastic Guide: rigs you have not caught on yet (wacky and Texas left out). Tap + To Try to add one to your list, or Shuffle for more.</div>' +
       pick.map(function(r){ return '<div class="ttrow"><span class="tttxt"><b>' + recoEsc(r.p) + '</b>: ' + recoEsc(r.rig) + (r.d ? ' <span class="tagline" style="display:inline;">(' + recoEsc(r.d) + ')</span>' : '') + '</span><button type="button" class="ttGuideAdd" data-tt="' + recoEsc(r.p + ': ' + r.rig) + '">+ To Try</button><button type="button" class="ttProfBtn" data-tt="' + recoEsc(r.p + ': ' + r.rig) + '">Proficient</button></div>'; }).join('') +
-      '<div style="margin-top:8px;"><button type="button" class="btn btnGhost" id="ttShuffle">Shuffle</button></div>';
+      '<div style="margin-top:8px;"><button type="button" class="btn btnGhost ttShuffle">Shuffle</button></div>';
+    boxes.forEach(function(b){ b.innerHTML = html; });
   }
-  document.addEventListener('click', function(e){ if(e.target && e.target.id === 'ttShuffle') renderSuggest(); });
+  document.addEventListener('click', function(e){ if(e.target && e.target.classList && e.target.classList.contains('ttShuffle')) renderSuggest(); });
   // Best rig by worm design (owner's research, 2026-12-24): shown under Worth testing.
   var WORM_DESIGN = [
     ['#','Worm designs (from your research)'],
@@ -18791,6 +18792,9 @@
     var r = gpAllRods().filter(function(x){return x.code===code;})[0];
     return r ? r.name : code;
   }
+  function gpToTryList(){
+    try{ var d = JSON.parse(localStorage.getItem('rodSetupToTry') || '{}') || {}; return Object.keys(d).map(function(k){ return d[k]; }).filter(function(x){ return !x.done; }).sort(function(a,b){ return (b.ts||0) - (a.ts||0); }); }catch(e){ return []; }
+  }
   function gpSetupBlockHTML(s, idx){
     var lureOptions = gpGetLureOptions(s.code);
     var luresHtml = lureOptions.length ? lureOptions.map(function(label){
@@ -18810,6 +18814,14 @@
       '<div class="cardhead"><div class="cardtitle">' + escHtml(gpSetupName(s.code)) + '</div><button class="btn btnGhost gpRemoveSetupBtn" data-idx="'+idx+'" type="button">Remove</button></div>' +
       f1Html +
       '<div class="fieldrow"><label>Lures / Flies to bring</label>' + luresHtml + '</div>' +
+      '<div class="fieldrow"><label>To Try on this rod (from your To Try list)</label>' + (function(){
+        var items = gpToTryList();
+        if(!items.length) return '<div class="noEmpty">Your To Try list is empty. Add items on the Dashboard or with + To Try in the Soft Plastic Guide.</div>';
+        return items.map(function(it){
+          var on = (s.toTry || []).indexOf(it.text) !== -1;
+          return '<label class="gpPickRow"><input type="checkbox" class="gpTryCheck" data-idx="'+idx+'" value="'+escAttr(it.text)+'" '+(on?'checked':'')+'> <b>'+escHtml(it.kind || 'Other')+':</b> '+escHtml(it.text)+(it.rod ? ' ('+escHtml(it.rod)+')' : '')+'</label>';
+        }).join('');
+      })() + '</div>' +
       '<div class="fieldrow"><label>Gear</label>' + gearHtml +
         '<div style="display:flex;gap:6px;margin-top:6px;"><input type="text" class="gpNewGearInput" data-idx="'+idx+'" placeholder="Add a gear item..." style="flex:1"><button class="btn btnGhost gpAddGearBtn" data-idx="'+idx+'" type="button">+ Add</button></div>' +
       '</div>' +
@@ -18838,6 +18850,14 @@
     gpDraftSetups.push({code:code, lures:[], gear:gear, f1spool:'floating'});
     gpRenderBlocks();
   });
+  document.addEventListener('change', function(e){
+    var cb = e.target; if(!cb || !cb.classList || !cb.classList.contains('gpTryCheck')) return;
+    var st = gpDraftSetups[parseInt(cb.getAttribute('data-idx'), 10)]; if(!st) return;
+    st.toTry = st.toTry || [];
+    var i = st.toTry.indexOf(cb.value);
+    if(cb.checked && i === -1) st.toTry.push(cb.value);
+    if(!cb.checked && i !== -1) st.toTry.splice(i, 1);
+  });
   document.getElementById('gp_cancelEdit').addEventListener('click', function(){ gpResetDraft(); });
   document.getElementById('gp_generate').addEventListener('click', function(){
     var name = document.getElementById('gp_name').value.trim() || 'Untitled trip';
@@ -18850,12 +18870,14 @@
       var block = blocks[idx];
       var lures = [];
       if(block) block.querySelectorAll('.gpLureCheck:checked').forEach(function(cb){ lures.push(cb.value); });
+      var toTry = [];
+      if(block) block.querySelectorAll('.gpTryCheck:checked').forEach(function(cb){ toTry.push(cb.value); });
       var gear = s.gear.map(function(g, gi){
         var cb = block ? block.querySelector('.gpGearCheck[data-gidx="'+gi+'"]') : null;
         return {text:g.text, checked: cb ? cb.checked : !!g.checked};
       });
       var f1sel = block ? block.querySelector('.gpF1SpoolSel') : null;
-      return {code:s.code, lures:lures, gear:gear, f1spool: f1sel ? f1sel.value : s.f1spool};
+      return {code:s.code, lures:lures, toTry:toTry, gear:gear, f1spool: f1sel ? f1sel.value : s.f1spool};
     });
     var plans = loadPlans();
     if(gpEditingId){
@@ -18908,6 +18930,8 @@
       }).join('');
       extra += '<div class="techhow"><span class="lbl">Lures/Flies</span></div><div class="gpluregrid">' + lureItems + '</div>';
     }
+    var tt = (s.toTry||[]);
+    if(tt.length) extra += '<div class="techhow"><span class="lbl">To Try</span> ' + tt.map(function(t){ return escHtml(t); }).join('; ') + '</div>';
     var gear = (s.gear||[]).filter(function(g){return g.checked;});
     if(gear.length) extra += '<div class="techhow"><span class="lbl">Gear</span> ' + gear.map(function(g){return escHtml(g.text);}).join(', ') + '</div>';
     return '<div class="techblock"><div class="techtitle">' + escHtml(gpSetupName(s.code)) + '</div>' + extra + '</div>';
