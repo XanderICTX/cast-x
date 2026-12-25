@@ -21136,6 +21136,35 @@
   fixB0B3PhotoSwapIfNeeded();
   syncTopbarHeightVar();
   qcInit();
+  var buildHardbaitDaySeedPlan = function(){
+    var b9Gear = (packDefaults['B9'] || []).map(function(g){ return {text:g, checked:true}; });
+    var b7Gear = (packDefaults['B7'] || []).map(function(g){ return {text:g, checked:true}; });
+    b7Gear.push({text:"B7 drag: keep it light, 2.5-3 lb, so the Moderate-Fast tip does the cushioning on treble hooks.", checked:true});
+    return {
+      id: 'hardbait_day_2026-12',
+      name: 'Hardbait Day: B9 small hardbaits, B7 bigger hardbaits',
+      date: '',
+      type: 'Day trip',
+      conditions: "Hardbait test day for the 28 to 31 Dec trip (pick the day). B9 takes the small hardbaits (2-8g / 0.07-0.28oz sweet spot, 10.6g / 0.37oz ceiling). B7 takes the bigger ones (10-21g / 0.35-0.74oz sweet spot, softer Moderate-Fast tip for trebles). All lure weights are from your scale. Not yet fished: this is a test day, log what works.",
+      setups: [
+        { code:'B9', gear:b9Gear, f1spool:'floating', lures: [
+          "SMALL SUSPENDERS AND JERKS - Shimano Bantam 85 AR-C (Pink, 5.90g / 0.21oz), Penex Patrician 95 Jerkbait (6.40g / 0.23oz), Kingfisher Pencil (5.13g / 0.18oz): all inside B9's 2-8g sweet spot.",
+          "SMALL CRANKS - Salmo Rattlin' Hornet 4.5cm (5.68g / 0.20oz), Kingfisher Rattling Crank Bait (Fire Tiger, 6.74g / 0.24oz).",
+          "SMALL TOPWATER - Sensation Mini Pop (7.09g / 0.25oz).",
+          "TOP OF THE WINDOW - Kingfisher Jerkbait (Orange/Tiger, 8.40g / 0.30oz), Kingfisher Stickbait (8.71g / 0.31oz), Bass Hunter Twitch Minnow (9.09g / 0.32oz), Salmo Rattlin' Hornet 5.5cm (9.87g / 0.35oz): above the sweet spot and close to the 10.6g ceiling, so watch the casting feel."
+        ]},
+        { code:'B7', gear:b7Gear, f1spool:'floating', lures: [
+          "JERKBAIT - Kingfisher Jerkbait (Yellow/Red Flame, floating, 11.54g / 0.41oz): the Moderate-Fast tip cushions the trebles.",
+          "SQUAREBILL - Berkley SquareBull (Yellow Perch, 12.16g / 0.43oz).",
+          "LIPLESS - Berkley Warpig (Orange/Brown, 11.95g / 0.42oz), Kingfisher Lipless Crank (Gold, 13.37g / 0.47oz), 6th Sense Snatch 70X (Chrome Magic, 17.70g / 0.62oz). Megabass SV-3 (21.10g / 0.74oz, Predator 1 box) is at the top of B7's sweet spot.",
+          "TOPWATER - Kingfisher Popper (Red Head/Silver, 12.44g / 0.44oz), Sensation Monster Pop 68 (Ayu, 13.94g / 0.49oz).",
+          "BLADE BAIT - Sebile Spin Shad #0.5 (15.46g / 0.55oz)."
+        ]}
+      ],
+      notes: []
+    };
+  };
+  seedGameplanIfNeeded('hardbait_day_2026-12', buildHardbaitDaySeedPlan());
   seedGameplanIfNeeded('xfactor_2026-08-10', buildXFactorSeedPlan());
   seedGameplanIfNeeded('aquaparadisimo_2026-08-30', buildAquaParadisimoSeedPlan());
   // s0b6_test_2026-09-05 seed call removed 2026-09 at the user's request — see removal call below.
