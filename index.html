@@ -42,6 +42,7 @@
   .ttChip.on{background:rgba(47,111,224,.3);border-color:#2F6FE0;color:#fff;}
   .ttin{background:rgba(0,0,0,.25);color:#fff;border:1px solid var(--border-strong);border-radius:8px;padding:8px 10px;font-size:14px;}
   .ttrow{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid var(--border);}
+  .ttJig{background:rgba(0,0,0,.3);border:1px solid var(--border-strong);color:var(--text);border-radius:6px;font-size:12px;padding:2px 4px;max-width:100%;margin:2px 0;}
   .ttrow.done .tttxt{text-decoration:line-through;color:var(--grey);}
   .ttrow .tttxt{flex:1;font-size:14px;line-height:1.35;}
   .ttrow .ttkind{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(47,111,224,.16);border:1px solid rgba(47,111,224,.35);color:var(--accent-text);}
@@ -16625,12 +16626,23 @@
       [/light texas|texas/i, 1.7, 7],
       [/weightless/i, 0.4, 1.3]
     ];
+    var P1_JIGS = [
+      ['Keitech Tungsten Jig X-Heavy', 16.43, 'flip'], ['Bass Hunter Tungsten Flip Jig 3/8oz', 9.76, 'flip'], ['Keitech Tungsten Jig 1/4oz', 7.61, 'flip'], ['Dirty Jigs Finesse Jig 3/8oz', 12.38, 'flip'],
+      ['Googan Grass Hero Swim Jig 3/8oz', 12.81, 'swim'], ['Dirty Jigs Compact Swim Jig 3/8oz', 11.99, 'swim'],
+      ['Z-Man ChatterBait Jack Hammer 3/8oz', 13.43, 'blade'], ['Mo-Do Baby Jack', 12.20, 'blade'], ['Bass Hunter Breaker Blade 3/8oz', 15.17, 'blade'], ['Booyah Blade', 16.32, 'blade'],
+      ['Booyah Pond Magic Spinnerbait Heavy', 10.45, 'spin'], ['Booyah Pond Magic Spinnerbait Light', 6.54, 'spin']
+    ];
+    function isTrailerItem(it){ return /^Predator 1|jig trailer|chatterbait|spinnerbait|swim jig|bladed jig/i.test(String((it && it.text) || '')); }
+    function jigOf(it){ if(!it || !it.jig) return null; for(var i = 0; i < P1_JIGS.length; i++){ if(P1_JIGS[i][0] === it.jig) return P1_JIGS[i]; } return null; }
     function rigWeight(it){
       var t = String(it.text || '');
       var pl = itemPlastic(it), pw = null;
       if(pl && typeof GUIDE_WT !== 'undefined' && GUIDE_WT[pl] != null) pw = GUIDE_WT[pl];
       else { var m = t.match(/([\d.]+)\s*g\b/); if(m) pw = parseFloat(m[1]); }
+      var jg = jigOf(it);
+      if(jg){ var tw = (pw != null && !/^Predator 1/.test(t)) ? pw : 0; return [jg[1] + tw, jg[1] + tw]; }
       if(/^Predator 1/.test(t)) return [9, 17];
+      if(pw == null && /jig trailer|chatterbait|spinnerbait|swim jig/i.test(t)) return [9, 17];
       if(pw == null) return null;
       var rule = null; for(var i = 0; i < HEAD_RULES.length; i++){ if(HEAD_RULES[i][0].test(t)){ rule = HEAD_RULES[i]; break; } }
       var lo = rule ? rule[1] : 0.5, hi = rule ? rule[2] : 3;
@@ -16706,6 +16718,8 @@
       var key = (/^Predator 1:/.test(t) || ix === -1) ? t : t.slice(ix + 2);
       if(/^[^:]*:/.test(t) && ix !== -1 && !/^(Predator 1)$/.test(t.slice(0, ix))) key = t.slice(ix + 2) + ' ' + t.slice(0, ix);
       var out = [];
+      var jg2 = jigOf(it);
+      if(jg2){ out.push('Predator 1 lure for the trailer: ' + jg2[0] + ' (' + jg2[1].toFixed(1) + ' g), then put the trailer on it'); return out; }
       if(/^Predator 1|jig trailer|chatterbait|spinnerbait|swim jig|bladed jig|jack hammer/i.test(key)){
         if(/swim jig/i.test(key)) out.push('Predator 1 swim jig: Googan Grass Hero Swim Jig 3/8oz (12.8 g) or Dirty Jigs Compact Swim Jig 3/8oz (12.0 g), then put the trailer on it');
         else if(/chatterbait|bladed|jack hammer|blade/i.test(key)) out.push('Predator 1 bladed jig: Z-Man ChatterBait Jack Hammer 3/8oz (13.4 g), Mo-Do Baby Jack (12.2 g), Bass Hunter Breaker Blade (15.2 g) or Booyah Blade (16.3 g), then put the trailer on it');
@@ -16777,7 +16791,7 @@
       box.innerHTML = items.map(function(it){
         return '<div class="ttrow' + (it.done ? ' done' : '') + '" data-ttid="' + escAttr(it.id) + '">'
           + '<span class="ttkind">' + escHtml(it.kind || 'Other') + '</span>'
-          + '<span class="tttxt">' + escHtml(it.text) + (function(){ var f = itemFit(it); if(!f) return (it.rod ? ' <span class="tagline" style="display:inline;">(' + escHtml(it.rod) + ')</span>' : ''); return ' <span class="tagline" style="display:inline;">' + (f.w ? 'about ' + f.w[0].toFixed(1) + '-' + f.w[1].toFixed(1) + 'g · ' : '') + (f.set ? 'Rods: ' : 'Best: ') + escHtml(f.best.join(', ')) + (f.also.length ? ' · Also: ' + escHtml(f.also.slice(0, 5).join(', ')) + (f.also.length > 5 ? ' +' + (f.also.length - 5) : '') : '') + '</span>'; })() + '</span>'
+          + '<span class="tttxt">' + escHtml(it.text) + (isTrailerItem(it) ? ' <select class="ttJig" data-ttid="' + escAttr(it.id) + '"><option value="">Pick jig</option>' + P1_JIGS.map(function(j){ return '<option value="' + escAttr(j[0]) + '"' + (it.jig === j[0] ? ' selected' : '') + '>' + escHtml(j[0] + ' (' + j[1].toFixed(1) + ' g)') + '</option>'; }).join('') + '</select>' : '') + (function(){ var f = itemFit(it); if(!f) return (it.rod ? ' <span class="tagline" style="display:inline;">(' + escHtml(it.rod) + ')</span>' : ''); return ' <span class="tagline" style="display:inline;">' + (f.w ? 'about ' + f.w[0].toFixed(1) + '-' + f.w[1].toFixed(1) + 'g · ' : '') + (f.set ? 'Rods: ' : 'Best: ') + escHtml(f.best.join(', ')) + (f.also.length ? ' · Also: ' + escHtml(f.also.slice(0, 5).join(', ')) + (f.also.length > 5 ? ' +' + (f.also.length - 5) : '') : '') + '</span>'; })() + '</span>'
           + '<button type="button" class="ttProfBtn ttprof" title="Mark proficient and remove from the list">Proficient</button><button type="button" class="ttdel" title="Remove">&times;</button></div>';
       }).join('');
     }
@@ -16799,10 +16813,17 @@
       saveT(d); render(); return true;
     }
     window.castxMarkGuideButtons = markGuideButtons;
-    window.castxToTryPlanHTML = function(texts){ return renderRods((texts || []).map(function(t, i){ return {id:'gp' + i, text:t, rod:''}; }), true); };
+    window.castxToTryPlanHTML = function(texts){ return renderRods(itemsByText(texts), true); };
+    document.addEventListener('change', function(e){
+      var sel = e.target; if(!sel || !sel.classList || !sel.classList.contains('ttJig')) return;
+      var dj = loadT(), id = sel.getAttribute('data-ttid'); if(!dj[id]) return;
+      if(sel.value) dj[id].jig = sel.value; else delete dj[id].jig;
+      saveT(dj); render();
+    });
+    function itemsByText(texts){ var dt = loadT(), all = Object.keys(dt).map(function(k){ return dt[k]; }); return (texts || []).map(function(t, i){ var hit = all.filter(function(x){ return x.text === t; })[0]; return {id:'gp' + i, text:t, rod:'', jig:hit && hit.jig}; }); }
     window.castxToTryPack = function(texts){
       var plastics = [], tackle = [];
-      (texts || []).forEach(function(t){ var it = {text:t}; var p = itemPlastic(it); if(p && plastics.indexOf(p) === -1) plastics.push(p); itemTackle(it).forEach(function(l){ if(tackle.indexOf(l) === -1) tackle.push(l); }); });
+      itemsByText(texts).forEach(function(it){ var p = itemPlastic(it); if(p && plastics.indexOf(p) === -1) plastics.push(p); itemTackle(it).forEach(function(l){ if(tackle.indexOf(l) === -1) tackle.push(l); }); });
       return {plastics:plastics, tackle:tackle};
     };
     window.castxToTryAdd = ttAddItem; window.castxToTryHas = ttHas; window.castxToTryRender = render;
