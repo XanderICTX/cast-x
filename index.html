@@ -17182,7 +17182,7 @@
     return '<div class="sectiontitle" id="toTryNext">To Try: techniques and lures to try next</div><div class="card" style="overflow-x:auto;"><table class="wormdesign" style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th>Worm</th><th>Key design feature</th><th>#1 best rig</th><th>Why it excels</th></tr></thead><tbody>' +
       WORM_DESIGN.map(function(r){
         if(r[0] === '#') return '<tr><td colspan="4" style="padding:10px 8px 4px;border-top:2px solid var(--border-strong);color:var(--accent-text);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:12px;">' + recoEsc(r[1]) + '</td></tr>';
-        return '<tr><td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);"><b>' + recoEsc(r[1]) + '</b><br><button type="button" class="btn btnGhost recoFind" data-find="' + recoEsc(r[0]) + '">Find in app</button></td>' +
+        return '<tr><td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);"><b>' + recoEsc(r[1]) + '</b><br><button type="button" class="btn btnGhost recoFind" data-find="' + recoEsc(r[0]) + '">Find in app</button> <button type="button" class="ttGuideAdd" style="margin-left:0;" data-tt="' + recoEsc(r[1] + ': ' + r[3]) + '">+ To Try</button></td>' +
           '<td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);">' + recoEsc(r[2]) + '</td>' +
           '<td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);"><b>' + recoEsc(r[3]) + '</b></td>' +
           '<td style="vertical-align:top;padding:7px 8px;border-top:1px solid var(--border);">' + recoEsc(r[4]) + '</td></tr>';
