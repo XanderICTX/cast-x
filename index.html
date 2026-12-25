@@ -14828,6 +14828,20 @@
       <span class="colorlegenditem"><span class="colorlegendswatch" style="background:var(--type-saltwater);"></span>Saltwater</span>
       <span class="colorlegenditem"><span class="colorlegendswatch" style="background:var(--type-travel);"></span>Travel</span>
     </div>
+    <div class="card" id="condCard">
+      <div class="cardtitle" style="margin-bottom:6px;">Log conditions</div>
+      <div class="tagline" style="margin-bottom:8px;">Log this each time the weather changes. Tap what changed, then Log conditions. The date and time fill in by themselves, and your last choices stay selected.</div>
+      <div class="ttChips"><span class="tagline" style="display:inline;">Water clarity:</span> <span id="condClarity"></span></div>
+      <div class="ttChips"><span class="tagline" style="display:inline;">Wind:</span> <span id="condWind"></span></div>
+      <div class="ttChips"><span class="tagline" style="display:inline;">Sky:</span> <span id="condSky"></span></div>
+      <div class="qcgrid" style="margin-top:6px;">
+        <label>Air temp C<input type="number" id="condAir" step="0.1" placeholder="e.g. 24"></label>
+        <label>Game plan<select id="condPlan"></select></label>
+      </div>
+      <button type="button" class="subtab active" id="condAdd" style="margin-top:8px;">Log conditions</button>
+      <span id="condMsg" class="tagline" style="margin-left:8px;"></span>
+      <div id="condHistory" style="margin-top:10px;"></div>
+    </div>
     <div class="card" id="quickCatchCard">
       <div class="cardtitle" style="margin-bottom:6px;">Log a catch</div>
       <div class="tagline" style="margin-bottom:8px;">One entry updates the rod's fish count, its trip count, the bait tick and this list. Pick the rod and bait, enter how many, tap Add.</div>
@@ -14837,6 +14851,7 @@
         <label class="qcwide">Game plan (so the plan shows its catches)<select id="qcPlan"></select></label>
         <label class="qcwide">Bait (type to search, or write your own)<input type="text" id="qcBait" list="qcBaitList" autocomplete="off" placeholder="e.g. Itty G40 Green Pumpkin"></label>
         <datalist id="qcBaitList"></datalist>
+        <label>Technique<select id="qcTech"><option value="">(pick)</option><option>Texas</option><option>Weightless Texas</option><option>Flipping / punching</option><option>Wacky</option><option>Neko</option><option>Neko swim</option><option>Ned</option><option>Shaky head</option><option>Drop shot</option><option>Jighead</option><option>Jig</option><option>Chatterbait</option><option>Spinnerbait</option><option>Swimbait</option><option>Crankbait</option><option>Squarebill</option><option>Lipless</option><option>Jerkbait</option><option>Topwater</option><option>Frog</option><option>Other</option></select></label>
         <label>Fish<input type="number" id="qcCount" min="1" value="1"></label>
         <label class="qcchk"><input type="checkbox" id="qcTrip" checked> Count as a new trip for this rod</label>
         <label>Time<input type="time" id="qcTime"></label>
@@ -17712,7 +17727,7 @@
     var a = qcLoad().slice(-8).reverse();
     if(!a.length){ box.innerHTML = '<div class="tagline">No catches logged here yet.</div>'; return; }
     box.innerHTML = a.map(function(e){
-      return '<div class="qcrow"><span>' + escHtml(e.date) + ' &middot; <b>' + escHtml(e.rod) + '</b> &middot; ' + e.count + ' fish' + (e.trip ? ' (+1 trip)' : '') + (e.time ? ' ' + escHtml(e.time) : '') + (e.weight ? ' &middot; ' + e.weight + ' g' : '') + (e.waterTemp != null ? ' &middot; water ' + e.waterTemp + 'C' : '') + (e.airTemp != null ? ' &middot; air ' + e.airTemp + 'C' : '') + (e.spot ? ' &middot; ' + escHtml(e.spot) : '') + (e.gps ? ' &middot; <a href="https://www.google.com/maps?q=' + e.gps.lat + ',' + e.gps.lon + '" target="_blank" rel="noopener">map</a>' : '') + (e.baitLabel ? ' &middot; ' + escHtml(e.baitLabel) : '') + (e.note ? ' &middot; ' + escHtml(e.note) : '') + '</span><button type="button" data-qcundo="' + e.id + '">Undo</button></div>';
+      return '<div class="qcrow"><span>' + escHtml(e.date) + ' &middot; <b>' + escHtml(e.rod) + '</b> &middot; ' + e.count + ' fish' + (e.trip ? ' (+1 trip)' : '') + (e.time ? ' ' + escHtml(e.time) : '') + (e.weight ? ' &middot; ' + e.weight + ' g' : '') + (e.waterTemp != null ? ' &middot; water ' + e.waterTemp + 'C' : '') + (e.airTemp != null ? ' &middot; air ' + e.airTemp + 'C' : '') + (e.spot ? ' &middot; ' + escHtml(e.spot) : '') + (e.gps ? ' &middot; <a href="https://www.google.com/maps?q=' + e.gps.lat + ',' + e.gps.lon + '" target="_blank" rel="noopener">map</a>' : '') + (e.baitLabel ? ' &middot; ' + escHtml(e.baitLabel) : '') + (e.tech ? ' &middot; ' + escHtml(e.tech) : '') + (e.note ? ' &middot; ' + escHtml(e.note) : '') + '</span><button type="button" data-qcundo="' + e.id + '">Undo</button></div>';
     }).join('');
     box.querySelectorAll('[data-qcundo]').forEach(function(btn){ btn.addEventListener('click', function(){ qcUndo(btn.dataset.qcundo); }); });
   }
@@ -17731,6 +17746,67 @@
     if(!list.length) return '';
     var fish = 0, rods = {}; list.forEach(function(x){ fish += x.count; rods[x.rod] = (rods[x.rod]||0) + x.count; });
     return '<div class="techhow"><span class="lbl">Catches logged</span> ' + fish + ' fish &middot; ' + Object.keys(rods).map(function(r){ return escHtml(r) + ' ' + rods[r]; }).join(', ') + '</div>';
+  }
+  function qcPlanDetail(planId){
+    var out = '';
+    var conds = condLoad().filter(function(c){ return c.planId === planId; });
+    if(conds.length){
+      out += '<div class="techhow"><span class="lbl">Conditions</span></div><ul style="margin:2px 0 6px 18px;padding:0;">' + conds.map(function(c){
+        return '<li>' + escHtml(c.date) + ' ' + escHtml(c.time || '') + ': ' + [c.clarity && ('water ' + c.clarity), c.wind && ('wind ' + c.wind), c.sky, (c.air != null && c.air !== '') && ('air ' + c.air + 'C')].filter(function(x){ return x; }).map(escHtml).join(', ') + '</li>';
+      }).join('') + '</ul>';
+    }
+    var catches = qcLoad().filter(function(x){ return x.planId === planId && !x.noCount; });
+    if(catches.length){
+      out += '<div class="techhow"><span class="lbl">Catch log</span></div><ul style="margin:2px 0 6px 18px;padding:0;">' + catches.map(function(x){
+        return '<li>' + escHtml(x.time || '') + ' ' + escHtml(x.rod) + (x.baitLabel ? ', ' + escHtml(x.baitLabel) : '') + (x.tech ? ', ' + escHtml(x.tech) : '') + (x.weight ? ', ' + x.weight + ' g' : '') + (x.count > 1 ? ', ' + x.count + ' fish' : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    return out;
+  }
+  var COND_KEY = 'rodSetupConditionsLog';
+  function condLoad(){ try { return JSON.parse(localStorage.getItem(COND_KEY)) || []; } catch(e){ return []; } }
+  function condSave(a){ try{ localStorage.setItem(COND_KEY, JSON.stringify(a)); }catch(e){} }
+  var condSel = {clarity:'', wind:'', sky:''};
+  var COND_OPTS = {clarity:['Clear','Stained','Muddy'], wind:['None','Light','Moderate','Strong'], sky:['Clear','Partly cloudy','Overcast','Drizzle','Rain']};
+  function condChips(){
+    Object.keys(COND_OPTS).forEach(function(k){
+      var box = document.getElementById('cond' + k.charAt(0).toUpperCase() + k.slice(1)); if(!box) return;
+      box.innerHTML = COND_OPTS[k].map(function(v){ return '<button type="button" class="ttChip condChip' + (condSel[k] === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + v + '">' + v + '</button>'; }).join(' ');
+    });
+  }
+  function condRender(){
+    var box = document.getElementById('condHistory'); if(!box) return;
+    var a = condLoad().slice(-6).reverse();
+    if(!a.length){ box.innerHTML = '<div class="tagline">No conditions logged yet.</div>'; return; }
+    box.innerHTML = a.map(function(c){
+      return '<div class="qcrow"><span>' + escHtml(c.date) + ' ' + escHtml(c.time || '') + ' &middot; ' + [c.clarity && ('water ' + c.clarity), c.wind && ('wind ' + c.wind), c.sky, (c.air != null && c.air !== '') && ('air ' + c.air + 'C')].filter(function(x){ return x; }).map(escHtml).join(' &middot; ') + '</span><button type="button" data-condundo="' + c.id + '">Undo</button></div>';
+    }).join('');
+  }
+  function condPlanOptions(){
+    var sel = document.getElementById('condPlan'); if(!sel) return;
+    var plans = loadPlans(), today = new Date().toISOString().slice(0, 10), keep = sel.value;
+    sel.innerHTML = '<option value="">(no game plan)</option>' + plans.map(function(p){ return '<option value="' + p.id + '">' + escHtml(p.date || '') + ' - ' + escHtml(p.name) + '</option>'; }).join('');
+    var m = plans.filter(function(p){ return p.date === today; })[0];
+    sel.value = keep || (m ? m.id : '');
+  }
+  function condInit(){
+    if(!document.getElementById('condCard')) return;
+    var last = condLoad().slice(-1)[0];
+    if(last){ condSel = {clarity:last.clarity || '', wind:last.wind || '', sky:last.sky || ''}; var ai = document.getElementById('condAir'); if(ai && last.air != null && last.air !== '') ai.value = last.air; }
+    condChips(); condRender(); condPlanOptions();
+    document.getElementById('condCard').addEventListener('click', function(e){
+      var t = e.target; if(!t || !t.classList) return;
+      if(t.classList.contains('condChip')){ var k = t.getAttribute('data-k'), v = t.getAttribute('data-v'); condSel[k] = (condSel[k] === v) ? '' : v; condChips(); return; }
+      var u = t.getAttribute && t.getAttribute('data-condundo');
+      if(u){ condSave(condLoad().filter(function(c){ return c.id !== u; })); condRender(); renderPlans(); return; }
+      if(t.id === 'condAdd'){
+        var air = document.getElementById('condAir').value;
+        if(!condSel.clarity && !condSel.wind && !condSel.sky && air === ''){ document.getElementById('condMsg').textContent = 'Tap at least one thing first.'; return; }
+        var n = new Date(), a = condLoad();
+        a.push({id:String(Date.now()), date:n.toISOString().slice(0, 10), time:('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2), planId:document.getElementById('condPlan').value || '', clarity:condSel.clarity, wind:condSel.wind, sky:condSel.sky, air:air === '' ? '' : parseFloat(air)});
+        condSave(a); document.getElementById('condMsg').textContent = 'Logged.'; condRender(); renderPlans();
+      }
+    });
   }
   function qcInsights(){
     var box = document.getElementById('qcInsights'); if(!box) return;
@@ -17786,12 +17862,13 @@
     d[rod] = e; saveDirectLog(d);
     if(baitKey){ var c = loadCatchLog(); var ce = c[baitKey] || {count:0, last:null}; ce.count += count; ce.last = date; c[baitKey] = ce; saveCatchLog(c); }
     var list = qcLoad();
-    list.push({id: String(Date.now()), date: date, rod: rod, baitKey: baitKey, baitLabel: baitLabel, planId: planId, time: tm, weight: wt, waterTemp: wtemp === '' ? null : parseFloat(wtemp), airTemp: atemp === '' ? null : parseFloat(atemp), spot: spot, gps: qcGpsPos, count: count, trip: trip, note: note});
+    list.push({id: String(Date.now()), tech: (document.getElementById('qcTech') ? document.getElementById('qcTech').value : ''), date: date, rod: rod, baitKey: baitKey, baitLabel: baitLabel, planId: planId, time: tm, weight: wt, waterTemp: wtemp === '' ? null : parseFloat(wtemp), airTemp: atemp === '' ? null : parseFloat(atemp), spot: spot, gps: qcGpsPos, count: count, trip: trip, note: note});
     qcSave(list);
     msg.textContent = 'Added: ' + count + ' fish on ' + rod + (baitKey ? ' (bait ticked)' : '') + '.';
     document.getElementById('qcCount').value = 1; document.getElementById('qcNote').value = ''; document.getElementById('qcWeight').value = '';
     document.getElementById('qcTrip').checked = false;
     qcGpsPos = null; document.getElementById('qcGpsMsg').textContent = '';
+    var nw = new Date(); document.getElementById('qcTime').value = ('0' + nw.getHours()).slice(-2) + ':' + ('0' + nw.getMinutes()).slice(-2);
     qcRefresh(rod, baitKey);
   }
   function qcUndo(id){
@@ -17809,7 +17886,7 @@
     var sel = document.getElementById('qcRod'); if(!sel) return;
     sel.innerHTML = ALL_RODS_FOR_PLAN.map(function(r){ return '<option value="' + r.code + '">' + escHtml(r.code) + ' - ' + escHtml(r.name) + '</option>'; }).join('');
     document.getElementById('qcDate').value = new Date().toISOString().slice(0, 10);
-    qcBuildBaits(); qcPlanOptions(); qcRender(); qcInsights();
+    qcBuildBaits(); qcPlanOptions(); qcRender(); qcInsights(); condInit();
     document.getElementById('qcDate').addEventListener('change', function(){ document.getElementById('qcPlan').value = ''; qcPlanOptions(); });
     document.getElementById('qcAdd').addEventListener('click', qcAdd);
     var now = new Date(); document.getElementById('qcTime').value = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
@@ -19259,7 +19336,7 @@
     return '<div class="techblock"><div class="techtitle">' + escHtml(gpSetupName(s.code)) + '</div>' + extra + '</div>';
   }
   function planCardHTML(plan){
-    var body = ((typeof qcPlanTally === 'function') ? qcPlanTally(plan.id) : '') + (plan.setups||[]).map(planSetupHTML).join('');
+    var body = ((typeof qcPlanTally === 'function') ? qcPlanTally(plan.id) : '') + ((typeof qcPlanDetail === 'function') ? qcPlanDetail(plan.id) : '') + (plan.setups||[]).map(planSetupHTML).join('');
     var pk = plan.pack;
     if(plan.packHtml){ body += '<div class="ttRods" style="margin-top:10px;">' + plan.packHtml + '</div>'; }
     else if(pk && ((pk.plastics || []).length || (pk.tackle || []).length)){
