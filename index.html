@@ -16732,6 +16732,11 @@
         left = left.filter(function(x){ return x.f.best.indexOf(pick) === -1; });
       }
       html += '<b>Take:</b> ' + take.join(' + ') + (take.indexOf('S6/S8') !== -1 ? ' (S6/S8: take either or both, S8 is the 2-piece backup)' : '') + '.';
+      if(take.length > 2){
+        var two = take.slice(0, 2), covered = known.filter(function(x){ return x.f.best.concat(x.f.also).some(function(g){ return two.indexOf(g) !== -1; }); });
+        var miss = known.filter(function(x){ return covered.indexOf(x) === -1; });
+        html += '<br><b>With 2 rods:</b> ' + two.join(' + ') + ' can fish ' + covered.length + ' of ' + n + (miss.length ? '. Not covered: ' + miss.map(function(x){ return escHtml(String(x.it.text).split(': ').slice(-1)[0].slice(0, 40)); }).join('; ') + '. Remove those from the list or add a third rod.' : '.');
+      }
       var solo = Object.keys(capCount).sort(function(a, b){ return capCount[b] - capCount[a] || (bestCount[b] || 0) - (bestCount[a] || 0); })[0];
       if(take.length > 1) html += '<br><b>To narrow to one rod:</b> ' + solo + ' can fish ' + capCount[solo] + ' of ' + n + ' (best fit for ' + (bestCount[solo] || 0) + '); the rest would be a stretch.';
       else if(capCount[take[0]] < n) html += '<br>' + take[0] + ' can fish ' + capCount[take[0]] + ' of ' + n + '.';
