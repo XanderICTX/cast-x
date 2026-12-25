@@ -16706,6 +16706,13 @@
       var key = (/^Predator 1:/.test(t) || ix === -1) ? t : t.slice(ix + 2);
       if(/^[^:]*:/.test(t) && ix !== -1 && !/^(Predator 1)$/.test(t.slice(0, ix))) key = t.slice(ix + 2) + ' ' + t.slice(0, ix);
       var out = [];
+      if(/^Predator 1|jig trailer|chatterbait|spinnerbait|swim jig|bladed jig|jack hammer/i.test(key)){
+        if(/swim jig/i.test(key)) out.push('Predator 1 swim jig: Googan Grass Hero Swim Jig 3/8oz (12.8 g) or Dirty Jigs Compact Swim Jig 3/8oz (12.0 g), then put the trailer on it');
+        else if(/chatterbait|bladed|jack hammer|blade/i.test(key)) out.push('Predator 1 bladed jig: Z-Man ChatterBait Jack Hammer 3/8oz (13.4 g), Mo-Do Baby Jack (12.2 g), Bass Hunter Breaker Blade (15.2 g) or Booyah Blade (16.3 g), then put the trailer on it');
+        else if(/spinnerbait/i.test(key)) out.push('Predator 1 spinnerbait: Booyah Pond Magic, Light (6.5 g) or Heavy (10.5 g), then put the trailer on it');
+        else out.push('Predator 1 jig to put the trailer on: Keitech Tungsten Jig X-Heavy (16.4 g) or Bass Hunter Tungsten Flip Jig 3/8oz (9.8 g) for flipping and punching; Keitech Tungsten Jig 1/4oz (7.6 g) or Dirty Jigs Finesse Jig 3/8oz (12.4 g) for lighter pitching');
+        return out;
+      }
       var noWeight = /weightless/i.test(key) && !/stop-limited|free rig|punch|flip|heavy|pegged|light texas/i.test(key);
       TT_RULES.forEach(function(r){ if(noWeight && /^Bullet weight/.test(r[1])) return; if(r[0].test(key) && out.indexOf(r[1]) === -1) out.push(r[1]); });
       return out;
