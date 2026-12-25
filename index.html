@@ -689,7 +689,7 @@
     <div>
       <h1>OUTDOOR-<span>X</span></h1>
       <div class="subhead" id="brandSub">Cast-X &middot; Fishing reference &middot; Xander</div>
-      <div class="headerstats">26 rods &middot; 25 reels &middot; 50 combos &middot; updated 24 Dec 2026</div>
+      <div class="headerstats">26 rods &middot; 25 reels &middot; 50 combos &middot; updated 25 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -789,7 +789,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 24 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 25 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -16719,6 +16719,7 @@
       d[id] = {id:id, kind:kind, text:text, rod:rod || '', done:false, ts:Date.now()};
       saveT(d); render(); return true;
     }
+    window.castxMarkGuideButtons = markGuideButtons;
     window.castxToTryAdd = ttAddItem; window.castxToTryHas = ttHas; window.castxToTryRender = render;
     function markGuideButtons(){
       document.querySelectorAll('.ttGuideAdd').forEach(function(b){
@@ -17032,8 +17033,6 @@
     var boxes = ['ttSuggest','ttSuggestDash'].map(function(i){ return document.getElementById(i); }).filter(function(b){ return !!b; }); if(!boxes.length) return;
     var techOn = ttFilter.tech.length > 0, rodsOn = ttFilter.rods.length > 0;
     var pool = GUIDE_RIGS.filter(function(r){
-      var key = r.p + ': ' + r.rig;
-      if(r.c || (window.castxToTryHas && window.castxToTryHas(key)) || (window.castxIsProf && window.castxIsProf(key))) return false;
       if(!techOn && /wacky|texas/i.test(r.rig)) return false;
       if(techOn){
         var txt = r.rig + ' ' + r.d + ' ' + r.p;
@@ -17048,14 +17047,15 @@
     ['B4','B5'].forEach(function(c){ if(rodList.indexOf(c) === -1) rodList.push(c); });
     rodList = rodList.filter(function(c){ return c !== 'S8' && c !== 'TB1'; }).sort(function(a, b){ return a.localeCompare(b, 'en', {numeric: true}); });
     function chip(kind, v, label, on){ return '<button type="button" class="ttChip' + (on ? ' on' : '') + '" data-kind="' + kind + '" data-v="' + recoEsc(v) + '">' + recoEsc(label) + '</button>'; }
-    var html = '<div class="tagline">Ideas from your Soft Plastic Guide: rigs you have not marked proficient. Pick techniques and rods to narrow them down, tap + To Try to add one, or Shuffle for more.' + (techOn ? '' : ' With no technique picked, wacky and Texas are left out.') + '</div>' +
+    var html = '<div class="tagline">Ideas from your Soft Plastic Guide. Rigs you are proficient in stay in the rotation (shown with a green tick) so you keep the skill sharp. Pick techniques and rods to narrow them down, tap + To Try to add one, or Shuffle for more.' + (techOn ? '' : ' With no technique picked, wacky and Texas are left out.') + '</div>' +
       '<div class="ttChips"><span class="tagline" style="display:inline;">Technique:</span> ' + TT_TECH.map(function(t){ return chip('tech', t[0], t[1], ttFilter.tech.indexOf(t[0]) !== -1); }).join('') + '</div>' +
       '<div class="ttChips"><span class="tagline" style="display:inline;">Rod:</span> ' + rodList.map(function(c){ var lab = c === 'S6' ? 'S6/S8' : c === 'B2' ? 'B2/TB1' : c; return chip('rod', c, lab, ttFilter.rods.indexOf(c) !== -1); }).join('') + ((techOn || rodsOn) ? ' <button type="button" class="ttChip ttClear">Clear filters</button>' : '') + '</div>' +
       ((techOn || rodsOn) ? '<div class="tagline">' + total + ' match' + (total === 1 ? '' : 'es') + ', showing ' + pick.length + '.</div>' : '') +
       (pick.length ? '' : '<div class="noEmpty">Nothing matches those filters. Try fewer rods or techniques.</div>') +
-      pick.map(function(r){ return '<div class="ttrow"><span class="tttxt"><b>' + recoEsc(r.p) + '</b>: ' + recoEsc(r.rig) + (r.d ? ' <span class="tagline" style="display:inline;">(' + recoEsc(r.d) + ')</span>' : '') + '</span><button type="button" class="ttGuideAdd" data-tt="' + recoEsc(r.p + ': ' + r.rig) + '">+ To Try</button><button type="button" class="ttProfBtn" data-tt="' + recoEsc(r.p + ': ' + r.rig) + '">Proficient</button></div>'; }).join('') +
+      pick.map(function(r){ return '<div class="ttrow"><span class="tttxt"><b>' + recoEsc(r.p) + '</b>: ' + recoEsc(r.rig) + (r.c ? ' <span class="wgok">&#10003; field-confirmed</span>' : '') + (r.d ? ' <span class="tagline" style="display:inline;">(' + recoEsc(r.d) + ')</span>' : '') + '</span><button type="button" class="ttGuideAdd" data-tt="' + recoEsc(r.p + ': ' + r.rig) + '">+ To Try</button><button type="button" class="ttProfBtn" data-tt="' + recoEsc(r.p + ': ' + r.rig) + '">Proficient</button></div>'; }).join('') +
       '<div style="margin-top:8px;"><button type="button" class="btn btnGhost ttShuffle">Shuffle</button></div>';
     boxes.forEach(function(b){ b.innerHTML = html; });
+    if(window.castxMarkGuideButtons) window.castxMarkGuideButtons();
     if(window.castxToTryRender) window.castxToTryRender();
   }
   document.addEventListener('click', function(e){
