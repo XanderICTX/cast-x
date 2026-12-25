@@ -16637,6 +16637,9 @@
       return [pw + lo, pw + hi];
     }
     function groupCodes(g){ return g.split('/'); }
+    function loadPick(){ try{ var v = JSON.parse(localStorage.getItem('rodSetupToTryRods') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+    function savePick(v){ try{ localStorage.setItem('rodSetupToTryRods', JSON.stringify(v)); }catch(e){} }
+    var TRAVEL_PICK = ['B2/TB1','TS1','TS2'];
     function rodTrips(c){ try{ return (typeof computeRodStats === 'function') ? (computeRodStats(c).trips || 0) : 0; }catch(e){ return 0; } }
     // Rank rods for a rig. A rod is "in its sweet spot" when the rig weight sits inside its sweet window (or the middle half of its
     // range if no sweet spot is set); among those, the rods you have fished the most come first.
@@ -16660,6 +16663,7 @@
       if(!w) return null;
       var txt = String(it.text || '');
       var groups = []; Object.keys(ROD_R).forEach(function(c){ var g = grpOf(c); if(groups.indexOf(g) === -1) groups.push(g); });
+      var pk = loadPick(); if(pk.length) groups = groups.filter(function(g){ return pk.indexOf(g) !== -1; });
       var rows = groups.map(function(g){
         var best = null, trips = 0;
         groupCodes(g).forEach(function(c){ trips += rodTrips(c); var f = fitInfo(c, w, txt); if(f && (!best || (f.sweet && !best.sweet) || (f.sweet === best.sweet && f.dist < best.dist))) best = f; });
@@ -16715,14 +16719,17 @@
       var box = document.getElementById('ttRods'); if(!box) return;
       var known = items.map(function(it){ return {it:it, f:itemFit(it)}; }).filter(function(x){ return x.f; });
       var unknown = items.length - known.length;
-      if(!known.length){ box.innerHTML = ''; return; }
+      var pk = loadPick(), allG = [];
+      if(typeof ROD_R !== 'undefined') Object.keys(ROD_R).forEach(function(c){ var g = grpOf(c); if(allG.indexOf(g) === -1) allG.push(g); });
+      var chips = allG.length ? '<div class="ttChips"><span class="tagline" style="display:inline;">Rods I am taking:</span> ' + allG.map(function(g){ return '<button type="button" class="ttChip ttRodPick' + (pk.indexOf(g) !== -1 ? ' on' : '') + '" data-g="' + g + '">' + g + '</button>'; }).join('') + ' <button type="button" class="ttChip ttRodTravel">Travel: B2/TB1 + TS1 + TS2</button>' + (pk.length ? ' <button type="button" class="ttChip ttRodAll">Any rod</button>' : '') + '</div>' : '';
+      if(!known.length){ box.innerHTML = pk.length ? chips + '<div class="tagline">Nothing on your list fits the selected rods. Pick more rods or tap Any rod.</div>' : ''; return; }
       var n = known.length, bestCount = {}, capCount = {};
       known.forEach(function(x){
         x.f.best.forEach(function(g){ bestCount[g] = (bestCount[g] || 0) + 1; });
         x.f.best.concat(x.f.also).forEach(function(g){ capCount[g] = (capCount[g] || 0) + 1; });
       });
       var order = Object.keys(bestCount).sort(function(a, b){ return bestCount[b] - bestCount[a]; });
-      var html = '<b>Plan for your To Try list</b> (' + n + ' item' + (n === 1 ? '' : 's') + ')<br>';
+      var html = chips + '<b>Plan for your To Try list</b> (' + n + ' item' + (n === 1 ? '' : 's') + (pk.length ? ', limited to ' + pk.join(' + ') : '') + ')<br>';
       html += '<b>Best fit:</b> ' + order.map(function(g){ return g + ' for ' + bestCount[g] + (bestCount[g] === 1 ? ' item' : ' items'); }).join(', ') + '.<br>';
       var left = known.slice(), take = [];
       while(left.length && take.length < 4){
@@ -16740,7 +16747,7 @@
       var solo = Object.keys(capCount).sort(function(a, b){ return capCount[b] - capCount[a] || (bestCount[b] || 0) - (bestCount[a] || 0); })[0];
       if(take.length > 1) html += '<br><b>To narrow to one rod:</b> ' + solo + ' can fish ' + capCount[solo] + ' of ' + n + ' (best fit for ' + (bestCount[solo] || 0) + '); the rest would be a stretch.';
       else if(capCount[take[0]] < n) html += '<br>' + take[0] + ' can fish ' + capCount[take[0]] + ' of ' + n + '.';
-      if(unknown) html += '<br><span class="tagline" style="display:inline;">' + unknown + ' item' + (unknown === 1 ? ' has' : 's have') + ' no weight or rod to work from, so ' + (unknown === 1 ? 'it is' : 'they are') + ' not counted. Type a rod when you add one.</span>';
+      if(unknown) html += '<br><span class="tagline" style="display:inline;">' + unknown + ' item' + (unknown === 1 ? ' is' : 's are') + ' not counted: no weight to work from' + (pk.length ? ', or no selected rod can fish ' + (unknown === 1 ? 'it' : 'them') : '') + '. Type a rod when you add one.</span>';
       html += '<br><span class="tagline" style="display:inline;">Best = the rods whose sweet spot fits the rig, preferring the ones you have fished most. Weights are the plastic plus a typical head or sinker, so they are estimates. Check the rod ceiling for the real rig.</span>';
       var plastics = [], tackle = [];
       items.forEach(function(it){
@@ -17125,6 +17132,15 @@
   }
   document.addEventListener('click', function(e){
     var t = e.target; if(!t || !t.classList) return;
+    if(t.classList.contains('ttRodPick') || t.classList.contains('ttRodTravel') || t.classList.contains('ttRodAll')){
+      var cur = (function(){ try{ var v = JSON.parse(localStorage.getItem('rodSetupToTryRods') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } })();
+      if(t.classList.contains('ttRodTravel')) cur = ['B2/TB1','TS1','TS2'];
+      else if(t.classList.contains('ttRodAll')) cur = [];
+      else { var g = t.getAttribute('data-g'), i2 = cur.indexOf(g); if(i2 === -1) cur.push(g); else cur.splice(i2, 1); }
+      try{ localStorage.setItem('rodSetupToTryRods', JSON.stringify(cur)); }catch(e){}
+      if(window.castxToTryRender) window.castxToTryRender();
+      return;
+    }
     if(t.classList.contains('ttShuffle')){ renderSuggest(); return; }
     if(t.classList.contains('ttClear')){ ttFilter = {tech: [], rods: []}; renderSuggest(); return; }
     if(t.classList.contains('ttChip') && t.getAttribute('data-kind')){
