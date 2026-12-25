@@ -16715,13 +16715,14 @@
       if(typeof GUIDE_RODS !== 'undefined'){ var hit = ''; Object.keys(GUIDE_RODS).forEach(function(n){ var base = n.replace(/\s+\d[\d.]*[-"].*$/, ''); var pos = t.indexOf(base); if(!hit && base.length > 8 && pos !== -1 && !/[-A-Za-z]/.test(t.charAt(pos + base.length))) hit = n; }); if(hit) return hit; }
       return (ix !== -1 && /^(Yum|YUM|Yamamoto|Zoom|McArthy|Berkley|6th|Robo|Z-Man|Zortex|Itty|Googan|Rapala|Quattro|Evergreen|Megabass|Geecrack|Jackall|Storm|Rabid|Bloodteez|Deps|Xzone|Tsunami|Unbranded)/i.test(t)) ? t.slice(0, ix) : '';
     }
-    function renderRods(items){
-      var box = document.getElementById('ttRods'); if(!box) return;
+    function renderRods(items, ret){
+      var box = document.getElementById('ttRods'); if(!box && !ret) return;
       var known = items.map(function(it){ return {it:it, f:itemFit(it)}; }).filter(function(x){ return x.f; });
       var unknown = items.length - known.length;
       var pk = loadPick(), allG = [];
       if(typeof ROD_R !== 'undefined') Object.keys(ROD_R).forEach(function(c){ var g = grpOf(c); if(allG.indexOf(g) === -1) allG.push(g); });
-      var chips = allG.length ? '<div class="ttChips"><span class="tagline" style="display:inline;">Rods I am taking:</span> ' + allG.map(function(g){ return '<button type="button" class="ttChip ttRodPick' + (pk.indexOf(g) !== -1 ? ' on' : '') + '" data-g="' + g + '">' + g + '</button>'; }).join('') + ' <button type="button" class="ttChip ttRodTravel">Travel: B2/TB1 + TS1 + TS2</button>' + (pk.length ? ' <button type="button" class="ttChip ttRodAll">Any rod</button>' : '') + '</div>' : '';
+      var chips = (allG.length && !ret) ? '<div class="ttChips"><span class="tagline" style="display:inline;">Rods I am taking:</span> ' + allG.map(function(g){ return '<button type="button" class="ttChip ttRodPick' + (pk.indexOf(g) !== -1 ? ' on' : '') + '" data-g="' + g + '">' + g + '</button>'; }).join('') + ' <button type="button" class="ttChip ttRodTravel">Travel: B2/TB1 + TS1 + TS2</button>' + (pk.length ? ' <button type="button" class="ttChip ttRodAll">Any rod</button>' : '') + '</div>' : '';
+      if(!known.length && ret) return '';
       if(!known.length){ box.innerHTML = pk.length ? chips + '<div class="tagline">Nothing on your list fits the selected rods. Pick more rods or tap Any rod.</div>' : ''; return; }
       var n = known.length, bestCount = {}, capCount = {};
       known.forEach(function(x){
@@ -16729,7 +16730,7 @@
         x.f.best.concat(x.f.also).forEach(function(g){ capCount[g] = (capCount[g] || 0) + 1; });
       });
       var order = Object.keys(bestCount).sort(function(a, b){ return bestCount[b] - bestCount[a]; });
-      var html = chips + '<b>Plan for your To Try list</b> (' + n + ' item' + (n === 1 ? '' : 's') + (pk.length ? ', limited to ' + pk.join(' + ') : '') + ')<br>';
+      var html = chips + '<b>' + (ret ? 'To Try plan for this trip' : 'Plan for your To Try list') + '</b> (' + n + ' item' + (n === 1 ? '' : 's') + (pk.length ? ', limited to ' + pk.join(' + ') : '') + ')<br>';
       html += '<b>Best fit:</b> ' + order.map(function(g){ return g + ' for ' + bestCount[g] + (bestCount[g] === 1 ? ' item' : ' items'); }).join(', ') + '.<br>';
       var left = known.slice(), take = [];
       while(left.length && take.length < 4){
@@ -16756,6 +16757,7 @@
       });
       if(plastics.length) html += '<br><b>Soft plastics to pack:</b> ' + escHtml(plastics.join('; ')) + '.';
       if(tackle.length) html += '<br><b>Terminal tackle to pack:</b><ul style="margin:4px 0 0 18px;padding:0;">' + tackle.map(function(l){ return '<li>' + escHtml(l) + '</li>'; }).join('') + '</ul>';
+      if(ret) return html;
       box.innerHTML = html;
     }
     function render(){
@@ -16790,6 +16792,12 @@
       saveT(d); render(); return true;
     }
     window.castxMarkGuideButtons = markGuideButtons;
+    window.castxToTryPlanHTML = function(texts){ return renderRods((texts || []).map(function(t, i){ return {id:'gp' + i, text:t, rod:''}; }), true); };
+    window.castxToTryPack = function(texts){
+      var plastics = [], tackle = [];
+      (texts || []).forEach(function(t){ var it = {text:t}; var p = itemPlastic(it); if(p && plastics.indexOf(p) === -1) plastics.push(p); itemTackle(it).forEach(function(l){ if(tackle.indexOf(l) === -1) tackle.push(l); }); });
+      return {plastics:plastics, tackle:tackle};
+    };
     window.castxToTryAdd = ttAddItem; window.castxToTryHas = ttHas; window.castxToTryRender = render;
     function markGuideButtons(){
       document.querySelectorAll('.ttGuideAdd').forEach(function(b){
@@ -19097,16 +19105,19 @@
       return {code:s.code, lures:lures, toTry:toTry, gear:gear, f1spool: f1sel ? f1sel.value : s.f1spool};
     });
     var plans = loadPlans();
+    var packTexts = []; setups.forEach(function(s){ (s.toTry || []).forEach(function(t){ if(packTexts.indexOf(t) === -1) packTexts.push(t); }); });
+    var pack = (packTexts.length && window.castxToTryPack) ? window.castxToTryPack(packTexts) : null;
+    var packHtml = (packTexts.length && window.castxToTryPlanHTML) ? window.castxToTryPlanHTML(packTexts) : '';
     if(gpEditingId){
       var existing = plans.filter(function(p){return p.id === gpEditingId;})[0];
       var notes = existing ? existing.notes : [];
       var completed = existing ? existing.completed : false;
       plans = plans.map(function(p){
         if(p.id !== gpEditingId) return p;
-        return {id:p.id, name:name, date:date, type:type, conditions:conditions, setups:setups, notes:notes||[], completed:!!completed};
+        return {id:p.id, name:name, date:date, type:type, conditions:conditions, setups:setups, pack:pack, packHtml:packHtml, notes:notes||[], completed:!!completed};
       });
     } else {
-      plans.unshift({id:Date.now().toString(36), name:name, date:date, type:type, conditions:conditions, setups:setups, notes:[], completed:false});
+      plans.unshift({id:Date.now().toString(36), name:name, date:date, type:type, conditions:conditions, setups:setups, pack:pack, packHtml:packHtml, notes:[], completed:false});
     }
     savePlans(plans);
     gpResetDraft();
@@ -19155,6 +19166,13 @@
   }
   function planCardHTML(plan){
     var body = ((typeof qcPlanTally === 'function') ? qcPlanTally(plan.id) : '') + (plan.setups||[]).map(planSetupHTML).join('');
+    var pk = plan.pack;
+    if(plan.packHtml){ body += '<div class="ttRods" style="margin-top:10px;">' + plan.packHtml + '</div>'; }
+    else if(pk && ((pk.plastics || []).length || (pk.tackle || []).length)){
+      body += '<div class="techblock"><div class="techtitle">To Try: what to pack</div>' +
+        ((pk.plastics || []).length ? '<div class="techhow"><span class="lbl">Soft plastics</span> ' + pk.plastics.map(function(t){ return escHtml(t); }).join('; ') + '</div>' : '') +
+        ((pk.tackle || []).length ? '<div class="techhow"><span class="lbl">Terminal tackle</span><ul style="margin:4px 0 0 18px;padding:0;">' + pk.tackle.map(function(t){ return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
+    }
     var notes = plan.notes || [];
     var notesHtml = notes.length ? notes.map(function(n){
       return '<div class="noteitem">' + escHtml(n.text) + '<div class="notemeta"><span>' + escHtml(n.date) + '</span><button class="delPlanNote" data-planid="' + plan.id + '" data-noteid="' + n.id + '">Remove</button></div></div>';
