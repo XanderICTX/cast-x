@@ -16616,6 +16616,7 @@
       var codes = [];
       if(it.rod){ codes = it.rod.toUpperCase().match(/SYS\d|TS\d|TB\d|[SBFT]\d{1,2}/g) || []; }
       if(!codes.length){ var pre = String(it.text || '').split(': ')[0]; codes = (typeof GUIDE_RODS !== 'undefined' && GUIDE_RODS[pre]) || []; }
+      if(!codes.length && typeof GUIDE_RODS !== 'undefined'){ var pl = itemPlastic(it); if(pl && GUIDE_RODS[pl]) codes = GUIDE_RODS[pl]; }
       var out = []; codes.forEach(function(c){ var g = grpOf(c); if(out.indexOf(g) === -1) out.push(g); });
       return out;
     }
