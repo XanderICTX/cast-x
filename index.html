@@ -16663,7 +16663,7 @@
       if(!w) return null;
       var txt = String(it.text || '');
       var groups = []; Object.keys(ROD_R).forEach(function(c){ var g = grpOf(c); if(groups.indexOf(g) === -1) groups.push(g); });
-      var pk = loadPick(); if(pk.length) groups = groups.filter(function(g){ return pk.indexOf(g) !== -1; });
+      var pk = loadPick(); if(pk.length) groups = groups.filter(function(g){ return pk.indexOf(g) !== -1; }); else groups = groups.filter(function(g){ return g !== 'TS1' && g !== 'TS2'; });
       var rows = groups.map(function(g){
         var best = null, trips = 0;
         groupCodes(g).forEach(function(c){ trips += rodTrips(c); var f = fitInfo(c, w, txt); if(f && (!best || (f.sweet && !best.sweet) || (f.sweet === best.sweet && f.dist < best.dist))) best = f; });
@@ -16748,7 +16748,7 @@
       if(take.length > 1) html += '<br><b>To narrow to one rod:</b> ' + solo + ' can fish ' + capCount[solo] + ' of ' + n + ' (best fit for ' + (bestCount[solo] || 0) + '); the rest would be a stretch.';
       else if(capCount[take[0]] < n) html += '<br>' + take[0] + ' can fish ' + capCount[take[0]] + ' of ' + n + '.';
       if(unknown) html += '<br><span class="tagline" style="display:inline;">' + unknown + ' item' + (unknown === 1 ? ' is' : 's are') + ' not counted: no weight to work from' + (pk.length ? ', or no selected rod can fish ' + (unknown === 1 ? 'it' : 'them') : '') + '. Type a rod when you add one.</span>';
-      html += '<br><span class="tagline" style="display:inline;">Best = the rods whose sweet spot fits the rig, preferring the ones you have fished most. Weights are the plastic plus a typical head or sinker, so they are estimates. Check the rod ceiling for the real rig.</span>';
+      html += '<br><span class="tagline" style="display:inline;">Best = the rods whose sweet spot fits the rig, preferring the ones you have fished most. The travel spinners TS1 and TS2 are only used when you pick them under Rods I am taking. Weights are the plastic plus a typical head or sinker, so they are estimates. Check the rod ceiling for the real rig.</span>';
       var plastics = [], tackle = [];
       items.forEach(function(it){
         var p = itemPlastic(it); if(p && plastics.indexOf(p) === -1) plastics.push(p);
