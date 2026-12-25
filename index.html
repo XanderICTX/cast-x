@@ -42,7 +42,7 @@
   .ttChip.on{background:rgba(47,111,224,.3);border-color:#2F6FE0;color:#fff;}
   .ttin{background:rgba(0,0,0,.25);color:#fff;border:1px solid var(--border-strong);border-radius:8px;padding:8px 10px;font-size:14px;}
   .ttrow{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid var(--border);}
-  .ttJig{background:rgba(0,0,0,.3);border:1px solid var(--border-strong);color:var(--text);border-radius:6px;font-size:12px;padding:2px 4px;max-width:100%;margin:2px 0;}
+  .ttSink,.ttJig{background:rgba(0,0,0,.3);border:1px solid var(--border-strong);color:var(--text);border-radius:6px;font-size:12px;padding:2px 4px;max-width:100%;margin:2px 0;}
   .ttrow.done .tttxt{text-decoration:line-through;color:var(--grey);}
   .ttrow .tttxt{flex:1;font-size:14px;line-height:1.35;}
   .ttrow .ttkind{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(47,111,224,.16);border:1px solid rgba(47,111,224,.35);color:var(--accent-text);}
@@ -16633,6 +16633,9 @@
       ['Booyah Pond Magic Spinnerbait Heavy', 10.45, 'spin'], ['Booyah Pond Magic Spinnerbait Light', 6.54, 'spin']
     ];
     function isTrailerItem(it){ return /^Predator 1|jig trailer|chatterbait|spinnerbait|swim jig|bladed jig/i.test(String((it && it.text) || '')); }
+    var SINKERS = [['1/4 oz (7 g)', 7, true], ['1/2 oz (14 g)', 14, true], ['3/4 oz (21 g)', 21, false], ['1 oz (28 g)', 28, false]];
+    function isSinkerItem(it){ var t = String((it && it.text) || ''); return !isTrailerItem(it) && /punch|flip|heavy|texas|stop-limited|free rig|pitch/i.test(t) && !(/weightless/i.test(t) && !/punch|flip|heavy|stop-limited|free rig/i.test(t)); }
+    function sinkerOf(it){ if(!it || !it.sinker) return null; for(var i = 0; i < SINKERS.length; i++){ if(String(SINKERS[i][1]) === String(it.sinker)) return SINKERS[i]; } return null; }
     function jigOf(it){ if(!it || !it.jig) return null; for(var i = 0; i < P1_JIGS.length; i++){ if(P1_JIGS[i][0] === it.jig) return P1_JIGS[i]; } return null; }
     function rigWeight(it){
       var t = String(it.text || '');
@@ -16641,6 +16644,8 @@
       else { var m = t.match(/([\d.]+)\s*g\b/); if(m) pw = parseFloat(m[1]); }
       var jg = jigOf(it);
       if(jg){ var tw = (pw != null && !/^Predator 1/.test(t)) ? pw : 0; return [jg[1] + tw, jg[1] + tw]; }
+      var sk = sinkerOf(it);
+      if(sk && pw != null && !jg && !/^Predator 1/.test(t)) return [pw + sk[1], pw + sk[1]];
       if(/^Predator 1/.test(t)) return [9, 17];
       if(pw == null && /jig trailer|chatterbait|spinnerbait|swim jig/i.test(t)) return [9, 17];
       if(pw == null) return null;
@@ -16728,7 +16733,8 @@
         return out;
       }
       var noWeight = /weightless/i.test(key) && !/stop-limited|free rig|punch|flip|heavy|pegged|light texas/i.test(key);
-      TT_RULES.forEach(function(r){ if(noWeight && /^Bullet weight/.test(r[1])) return; if(r[0].test(key) && out.indexOf(r[1]) === -1) out.push(r[1]); });
+      var sk2 = sinkerOf(it);
+      TT_RULES.forEach(function(r){ if(noWeight && /^Bullet weight/.test(r[1])) return; if(r[0].test(key)){ var line = r[1]; if(sk2 && /^Bullet weight/.test(line)) line = 'Bullet weight: ' + sk2[0] + (sk2[2] ? ' (you own this size, Kaida 3)' : ' (not owned yet, on order)'); if(out.indexOf(line) === -1) out.push(line); } });
       return out;
     }
     function itemPlastic(it){
@@ -16791,7 +16797,7 @@
       box.innerHTML = items.map(function(it){
         return '<div class="ttrow' + (it.done ? ' done' : '') + '" data-ttid="' + escAttr(it.id) + '">'
           + '<span class="ttkind">' + escHtml(it.kind || 'Other') + '</span>'
-          + '<span class="tttxt">' + escHtml(it.text) + (isTrailerItem(it) ? ' <select class="ttJig" data-ttid="' + escAttr(it.id) + '"><option value="">Pick jig</option>' + P1_JIGS.map(function(j){ return '<option value="' + escAttr(j[0]) + '"' + (it.jig === j[0] ? ' selected' : '') + '>' + escHtml(j[0] + ' (' + j[1].toFixed(1) + ' g)') + '</option>'; }).join('') + '</select>' : '') + (function(){ var f = itemFit(it); if(!f) return (it.rod ? ' <span class="tagline" style="display:inline;">(' + escHtml(it.rod) + ')</span>' : ''); return ' <span class="tagline" style="display:inline;">' + (f.w ? 'about ' + f.w[0].toFixed(1) + '-' + f.w[1].toFixed(1) + 'g · ' : '') + (f.set ? 'Rods: ' : 'Best: ') + escHtml(f.best.join(', ')) + (f.also.length ? ' · Also: ' + escHtml(f.also.slice(0, 5).join(', ')) + (f.also.length > 5 ? ' +' + (f.also.length - 5) : '') : '') + '</span>'; })() + '</span>'
+          + '<span class="tttxt">' + escHtml(it.text) + (isTrailerItem(it) ? ' <select class="ttJig" data-ttid="' + escAttr(it.id) + '"><option value="">Pick jig</option>' + P1_JIGS.map(function(j){ return '<option value="' + escAttr(j[0]) + '"' + (it.jig === j[0] ? ' selected' : '') + '>' + escHtml(j[0] + ' (' + j[1].toFixed(1) + ' g)') + '</option>'; }).join('') + '</select>' : '') + (isSinkerItem(it) ? ' <select class="ttSink" data-ttid="' + escAttr(it.id) + '"><option value="">Pick weight</option>' + SINKERS.map(function(j){ return '<option value="' + j[1] + '"' + (String(it.sinker) === String(j[1]) ? ' selected' : '') + '>' + escHtml(j[0] + (j[2] ? '' : ' (not owned yet)')) + '</option>'; }).join('') + '</select>' : '') + (function(){ var f = itemFit(it); if(!f) return (it.rod ? ' <span class="tagline" style="display:inline;">(' + escHtml(it.rod) + ')</span>' : ''); return ' <span class="tagline" style="display:inline;">' + (f.w ? 'about ' + f.w[0].toFixed(1) + '-' + f.w[1].toFixed(1) + 'g · ' : '') + (f.set ? 'Rods: ' : 'Best: ') + escHtml(f.best.join(', ')) + (f.also.length ? ' · Also: ' + escHtml(f.also.slice(0, 5).join(', ')) + (f.also.length > 5 ? ' +' + (f.also.length - 5) : '') : '') + '</span>'; })() + '</span>'
           + '<button type="button" class="ttProfBtn ttprof" title="Mark proficient and remove from the list">Proficient</button><button type="button" class="ttdel" title="Remove">&times;</button></div>';
       }).join('');
     }
@@ -16815,12 +16821,13 @@
     window.castxMarkGuideButtons = markGuideButtons;
     window.castxToTryPlanHTML = function(texts){ return renderRods(itemsByText(texts), true); };
     document.addEventListener('change', function(e){
-      var sel = e.target; if(!sel || !sel.classList || !sel.classList.contains('ttJig')) return;
+      var sel = e.target; if(!sel || !sel.classList || !(sel.classList.contains('ttJig') || sel.classList.contains('ttSink'))) return;
       var dj = loadT(), id = sel.getAttribute('data-ttid'); if(!dj[id]) return;
-      if(sel.value) dj[id].jig = sel.value; else delete dj[id].jig;
+      var fld = sel.classList.contains('ttSink') ? 'sinker' : 'jig';
+      if(sel.value) dj[id][fld] = sel.value; else delete dj[id][fld];
       saveT(dj); render();
     });
-    function itemsByText(texts){ var dt = loadT(), all = Object.keys(dt).map(function(k){ return dt[k]; }); return (texts || []).map(function(t, i){ var hit = all.filter(function(x){ return x.text === t; })[0]; return {id:'gp' + i, text:t, rod:'', jig:hit && hit.jig}; }); }
+    function itemsByText(texts){ var dt = loadT(), all = Object.keys(dt).map(function(k){ return dt[k]; }); return (texts || []).map(function(t, i){ var hit = all.filter(function(x){ return x.text === t; })[0]; return {id:'gp' + i, text:t, rod:'', jig:hit && hit.jig, sinker:hit && hit.sinker}; }); }
     window.castxToTryPack = function(texts){
       var plastics = [], tackle = [];
       itemsByText(texts).forEach(function(it){ var p = itemPlastic(it); if(p && plastics.indexOf(p) === -1) plastics.push(p); itemTackle(it).forEach(function(l){ if(tackle.indexOf(l) === -1) tackle.push(l); }); });
