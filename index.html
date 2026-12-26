@@ -17899,7 +17899,7 @@
   var DC_KEY = 'rodSetupDayCards';
   function dcLoad(){ try { return JSON.parse(localStorage.getItem(DC_KEY)) || []; } catch(e){ return []; } }
   function dcSave(a){ try{ localStorage.setItem(DC_KEY, JSON.stringify(a)); }catch(e){} }
-  var DC_TECH = ['Texas','Weightless Texas','Flipping / punching','Wacky','Neko','Neko swim','Ned','Shaky head','Drop shot','Jighead','Jig','Chatterbait','Spinnerbait','Swimbait','Crankbait','Squarebill','Lipless','Jerkbait','Topwater','Frog','Other'];
+  var DC_TECH = ['Texas','Weightless Texas','Free rig','Stop-limited Texas','Flipping / punching','Wacky','Neko','Neko swim','Ned','Shaky head','Drop shot','Jighead','Jig','Swim jig','Chatterbait','Spinnerbait','Swimbait','Crankbait','Squarebill','Lipless','Jerkbait','Topwater','Frog','Other'];
   var dcDraft = {};
   function dcNow(){ var n = new Date(); return ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2); }
   function dcDraftOf(id){ if(!dcDraft[id]) dcDraft[id] = {tech:'', bait:'', count:1, time:'', timeManual:false, weight:''}; return dcDraft[id]; }
@@ -17911,6 +17911,23 @@
     times.sort();
     return {n:n, wt:wt, big:big, techs:techs, first:times[0] || '', last:times[times.length - 1] || ''};
   }
+  function dcPlanBlocks(card){
+    var p = loadPlans().filter(function(x){ return x.id === card.planId; })[0]; if(!p) return [];
+    var st = (p.setups || []).filter(function(x){ return x.code === card.rod; })[0]; if(!st) return [];
+    var guess = [[/free rig/i,'Free rig'],[/stop-limited/i,'Stop-limited Texas'],[/wacky/i,'Wacky'],[/neko swim/i,'Neko swim'],[/neko/i,'Neko'],[/weightless/i,'Weightless Texas'],[/texas/i,'Texas'],[/swim jig/i,'Swim jig'],[/skirted|jig and trailer/i,'Jig'],[/jighead/i,'Jighead'],[/swimbait/i,'Swimbait'],[/chatterbait/i,'Chatterbait'],[/spinnerbait/i,'Spinnerbait'],[/frog/i,'Frog'],[/squarebill/i,'Squarebill'],[/crank/i,'Crankbait'],[/jerk/i,'Jerkbait'],[/lipless/i,'Lipless'],[/topwater|popper|buzz/i,'Topwater'],[/shaky/i,'Shaky head'],[/ned/i,'Ned'],[/drop.?shot/i,'Drop shot'],[/punch|flip/i,'Flipping / punching']];
+    return (st.lures || []).map(function(t, i){
+      var txt = String(t), label = txt, m = txt.match(/BLOCK \d+\s*-\s*(.+)$/i);
+      if(/^PART 3/i.test(txt)) label = 'Later list';
+      else {
+        if(m) label = m[1]; else { var d = txt.indexOf(' - '); if(d > 0 && d < 40) label = txt.slice(0, d); }
+        label = label.split(':')[0].split('(')[0].replace(/\s+-\s.*$/, '').trim();
+        if(label.length > 34) label = label.slice(0, 32).trim() + '...';
+        label = label.charAt(0) + label.slice(1).toLowerCase();
+      }
+      var tech = ''; if(!/^PART 3/i.test(txt)){ for(var g = 0; g < guess.length; g++){ if(guess[g][0].test(label + ' ' + txt.slice(0, 80))){ tech = guess[g][1]; break; } } }
+      return {i:i, label:label, tech:tech, text:txt};
+    });
+  }
   function dcCardHTML(card){
     var sm = dcSummary(card), f = dcFish(card);
     var head = '<div class="cardhead"><div><div class="cardtitle">' + escHtml(card.rod) + ' &middot; ' + escHtml(card.date) + (card.closed ? ' (closed)' : '') + '</div><div class="cardsub">' + [dcPlanName(card.planId), card.spot].filter(function(x){ return x; }).map(escHtml).join(' &middot; ') + '</div></div></div>';
@@ -17921,7 +17938,19 @@
     }).join('');
     if(card.closed) return '<div class="card dcCard" data-cid="' + card.id + '">' + head + summary + rows + '<button type="button" class="subtab" data-dc="reopen" data-cid="' + card.id + '" style="margin-top:6px;">Reopen card</button></div>';
     var dr = dcDraftOf(card.id);
-    var form = '<div class="qcgrid" style="margin-top:6px;">' +
+    var blocks = dcPlanBlocks(card), blkHtml = '';
+    if(blocks.length){
+      var doneB = {}; f.forEach(function(x){ if(x.block != null) doneB[x.block] = (doneB[x.block] || 0) + x.count; });
+      var partDesc = {}; blocks.forEach(function(b){ var pm = b.text.match(/^PART (\d) \(([^)]*)\)/i); if(pm && !partDesc[pm[1]]) partDesc[pm[1]] = pm[2]; });
+      var lastPart = null, rowsB = '';
+      blocks.forEach(function(b){
+        var pn = (b.text.match(/^PART (\d)/i) || [])[1] || null;
+        if(pn && pn !== lastPart){ rowsB += '<div class="techhow" style="margin-top:6px;"><span class="lbl">Part ' + pn + '</span> ' + escHtml(partDesc[pn] ? partDesc[pn].toLowerCase() : '') + '</div>'; lastPart = pn; }
+        rowsB += '<button type="button" class="ttChip' + (dr.block === b.i ? ' on' : '') + '" style="display:block;width:100%;text-align:left;margin:3px 0;" data-dc="blk" data-cid="' + card.id + '" data-bi="' + b.i + '">' + (b.i + 1) + '. ' + (doneB[b.i] ? '&#10003; ' : '') + escHtml(b.label) + (doneB[b.i] ? ' (' + doneB[b.i] + ' fish)' : '') + '</button>';
+      });
+      blkHtml = '<div class="techhow" style="margin-top:8px;"><span class="lbl">From the plan, in order</span> tap one to set the technique, then add fish</div>' + rowsB + (dr.block != null && blocks[dr.block] ? '<div class="tagline" style="margin:4px 0;">' + escHtml(blocks[dr.block].text) + '</div>' : '');
+    }
+    var form = blkHtml + '<div class="qcgrid" style="margin-top:6px;">' +
       '<label>Technique<select data-dcf="tech" data-cid="' + card.id + '"><option value="">(pick)</option>' + DC_TECH.map(function(t){ return '<option' + (dr.tech === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>' +
       '<label>Lure (optional)<input type="text" data-dcf="bait" data-cid="' + card.id + '" list="qcBaitList" autocomplete="off" value="' + escAttr(dr.bait) + '" placeholder="type to search"></label>' +
       '<label>Fish<input type="number" min="1" data-dcf="count" data-cid="' + card.id + '" value="' + dr.count + '"></label>' +
@@ -17949,7 +17978,7 @@
     d[card.rod] = e; saveDirectLog(d);
     if(baitKey){ var c = loadCatchLog(); var ce = c[baitKey] || {count:0, last:null}; ce.count += count; ce.last = card.date; c[baitKey] = ce; saveCatchLog(c); }
     var list = qcLoad();
-    list.push({id:String(Date.now()), cardId:cid, tech:dr.tech, date:card.date, rod:card.rod, baitKey:baitKey, baitLabel:baitLabel, planId:card.planId || '', time:tm, weight:wt, waterTemp:null, airTemp:null, spot:card.spot || '', gps:null, count:count, trip:trip, note:''});
+    list.push({id:String(Date.now()), cardId:cid, block:(dr.block != null ? dr.block : null), tech:dr.tech, date:card.date, rod:card.rod, baitKey:baitKey, baitLabel:baitLabel, planId:card.planId || '', time:tm, weight:wt, waterTemp:null, airTemp:null, spot:card.spot || '', gps:null, count:count, trip:trip, note:''});
     qcSave(list);
     card.tripDone = true; dcSave(cards);
     dr.count = 1; dr.weight = ''; dr.timeManual = false; dr.time = '';
@@ -17981,6 +18010,12 @@
     list.addEventListener('click', function(e){
       var t = e.target, a = t && t.getAttribute && t.getAttribute('data-dc'); if(!a) return;
       var cid = t.getAttribute('data-cid');
+      if(a === 'blk'){
+        var bi = parseInt(t.getAttribute('data-bi'), 10), cc = dcLoad().filter(function(c){ return c.id === cid; })[0];
+        var bl = cc ? dcPlanBlocks(cc)[bi] : null, dd = dcDraftOf(cid);
+        if(dd.block === bi){ dd.block = null; } else { dd.block = bi; if(bl && bl.tech) dd.tech = bl.tech; }
+        dcRender(); return;
+      }
       if(a === 'add'){ dcAddFish(cid); return; }
       if(a === 'undo'){
         var uid = t.getAttribute('data-id'), ue = qcLoad().filter(function(x){ return x.id === uid; })[0];
