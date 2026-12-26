@@ -750,7 +750,7 @@
       <div class="hubcard" data-goto="rotation" role="button" tabindex="0">
       <div class="hubn">0</div><div class="hubt">Rotation</div><div class="hubp">Total fish caught, rod by rod</div></div>
       <div class="hubcard" data-goto="gameplan" role="button" tabindex="0">
-      <div class="hubn"></div><div class="hubt">Gameplans</div><div class="hubp">Trip plans and test days</div></div>
+      <div class="hubn">0</div><div class="hubt">Gameplans</div><div class="hubp">Trips completed. Trip plans and test days</div></div>
       <div class="hubcard" data-goto="pack" role="button" tabindex="0">
       <div class="hubn"></div><div class="hubt">Pack list</div><div class="hubp">Build a packing list for the trip</div></div>
       <div class="hubcard" data-goto="techniques" role="button" tabindex="0">
@@ -17719,6 +17719,10 @@
         (rows.length ? '<div class="ttChips" style="margin-top:8px;">' + rows.map(function(r){ return '<span class="ttChip" style="cursor:default;"><b>' + escHtml(r.code) + '</b> ' + r.fish + '</span>'; }).join(' ') + '</div>' : '<div class="tagline">No fish logged yet.</div>');
     }
     var hub = document.querySelector('.hubcard[data-goto="rotation"] .hubn'); if(hub) hub.textContent = String(total);
+    var done = 0, allPlans = 0; try{ var pl = loadPlans(); allPlans = pl.length; done = pl.filter(function(p){ return p.completed; }).length; }catch(e){}
+    var gh = document.querySelector('.hubcard[data-goto="gameplan"] .hubn'); if(gh) gh.textContent = String(done);
+    var gp = document.querySelector('.hubcard[data-goto="gameplan"] .hubp'); if(gp) gp.textContent = 'Trips completed, out of ' + allPlans + ' plans';
+    if(box && rows.length) box.innerHTML += '<div class="tagline" style="margin-top:6px;">' + done + ' trip' + (done === 1 ? '' : 's') + ' completed (gameplans ticked Completed)' + (done ? ', about ' + (total / done).toFixed(1) + ' fish per completed trip counting every logged fish' : '') + '.</div>';
   }
   function refreshRotation(){
     renderFishTotals();
@@ -18407,6 +18411,7 @@
         savePlans(gplans);
         var gpCard = t.closest('.gameplancard');
         if(gpCard) gpCard.classList.toggle('gpDone', t.checked);
+        if(typeof renderFishTotals === 'function') renderFishTotals();
       }
     }
     if(t.classList.contains('usedCheckbox')){
@@ -19531,6 +19536,7 @@
   }
   function renderPlans(){
     var plans = loadPlans();
+    if(typeof renderFishTotals === 'function') setTimeout(renderFishTotals, 0);
     document.getElementById('gp_saved').innerHTML = plans.length ? plans.map(planCardHTML).join('') : '<div class="noEmpty">No saved gameplans yet.</div>';
   }
 
