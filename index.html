@@ -21371,7 +21371,7 @@
       "Daughter time: pick a quiet spot where she can fish her own rod, and set B8 down whenever she needs a hand. Do the tests in the gaps, not all at once."
     ].forEach(function(t){ b8Gear.push({text:t, checked:true}); });
     return {
-      id: 'b8_epic_test_2026-12-28',
+      id: 'b8_epic_test_v2_2026-12-28',
       name: 'B8 Epic Test Day (one rod, with my daughter)',
       date: '2026-12-28',
       type: 'Day trip',
@@ -21385,13 +21385,17 @@
           "BLOCK 5 - CRANKBAIT: Berkley SquareBull (Yellow Perch, 12.16g / 0.43oz) on a steady retrieve, deflecting off cover. Fast-action rods can rip trebles free, so count fish landed against fish lost and note it. This is the main 'is it good at this' test.",
           "BLOCK 6 - JERKBAIT: Kingfisher Jerkbait (Yellow/Red Flame, floating, 11.54g / 0.41oz), twitch and pause. It sits just above the 10.5g floor. Then, only if there is time, the Bass Hunter Twitch Minnow (9.09g / 0.32oz), which is below the floor, to see if it still works.",
           "BLOCK 7 - NEKO SWIM (below the floor, the stretch test): Quattro Swim Tail 5in (5.92g) or the 6th Sense Bounce Worm, on a Neko rig with a 1/16oz (1.8g) nail weight, hook point to the tail, cast far and swim it back. Total about 7.7g, under B8's 10.5g floor. Expect S3 or S7 to suit this better. The test is whether B8 can cast it and feel it at all.",
-          "OPTIONAL BLOCK 8 - WEIGHTLESS (B8's listed primary): Tiddler 5in (8.4g) or Yamasenko 4in (7.25g) weightless on an EWG, pitched to cover. Also below the 10.5g floor, so check the casting."
+          "OPTIONAL BLOCK 8 - WEIGHTLESS AND WACKY (B8's listed primary is weightless senko and fluke): Tiddler 5in (8.4g) weightless on an EWG, pitched to cover, and the Yamasenko 4in (7.25g) wacky rigged on a wacky hook. Both are below the 10.5g floor, so this checks the casting and the feel of a slack-line fall on a Medium Heavy rod. Log it as the Wacky technique.",
+          "BLOCK 9 - FROG (listed secondary technique for B8): Sensation Hollow Frog (Bullfrog, 13.57g / 0.48oz) or the Booyah Poppin Pad Crasher over pads or weed mats. Test the hookset through a soft body and cover.",
+          "BLOCK 10 - SWIM JIG (listed primary): Googan Grass Hero Swim Jig 3/8oz (12.81g / 0.45oz) or Dirty Jigs Compact Swim Jig (11.99g / 0.42oz) with a paddle tail trailer, swum just over the weed tops.",
+          "BLOCK 11 - SKIRTED JIG AND TRAILER (worm-and-jig is what B8 is built for): Bass Hunter Tungsten Flip Jig 3/8oz (9.76g / 0.34oz) or Dirty Jigs Finesse Jig 3/8oz (12.38g / 0.44oz) with a craw trailer, pitched to cover and hopped. The Bass Hunter jig is just under the 10.5g floor, but the trailer adds weight."
         ]}
       ],
       notes: []
     };
   };
-  seedGameplanIfNeeded('b8_epic_test_2026-12-28', buildB8EpicSeedPlan());
+  removeGameplanIfNeeded('b8_epic_v1_removal_2026-12', 'b8_epic_test_2026-12-28');
+  seedGameplanIfNeeded('b8_epic_test_v2_2026-12-28', buildB8EpicSeedPlan());
   removeGameplanIfNeeded('hardbait_day_v1_removal_2026-12', 'hardbait_day_2026-12');
   seedGameplanIfNeeded('hardbait_day_v2_2026-12', buildHardbaitDaySeedPlan());
   // One-time edit of the owner's three saved trip plans (2026-12-23), matched by exact name. Only touches a plan that is
