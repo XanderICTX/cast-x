@@ -690,7 +690,7 @@
     <div>
       <h1>OUTDOOR-<span>X</span></h1>
       <div class="subhead" id="brandSub">Cast-X &middot; Fishing reference &middot; Xander</div>
-      <div class="headerstats">26 rods &middot; 25 reels &middot; 50 combos &middot; updated 25 Dec 2026</div>
+      <div class="headerstats">26 rods &middot; 25 reels &middot; 50 combos &middot; updated 26 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -790,7 +790,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 25 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 26 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -21360,6 +21360,38 @@
       notes: []
     };
   };
+  var buildB8EpicSeedPlan = function(){
+    var b8Gear = (packDefaults['B8'] || []).map(function(g){ return {text:g, checked:true}; });
+    [
+      "Neko swim kit: spare 1/16oz (1.8g) nail weights, O-rings, drop-shot style hooks (Kaida 3)",
+      "Bullet weights: 1/2 oz (14g) from Kaida 3, plus the 3/4 oz and 1 oz Googan Squad tungsten if they have arrived",
+      "Bobber stoppers for the stop-limited and free rig tests",
+      "Spare 20lb fluorocarbon leader and a leader spool, pliers and a scale",
+      "Phone or notebook: tap Start rod card for B8 on the Rotation tab and log each fish with its technique, time and weight",
+      "Daughter time: pick a quiet spot where she can fish her own rod, and set B8 down whenever she needs a hand. Do the tests in the gaps, not all at once."
+    ].forEach(function(t){ b8Gear.push({text:t, checked:true}); });
+    return {
+      id: 'b8_epic_test_2026-12-28',
+      name: 'B8 Epic Test Day (one rod, with my daughter)',
+      date: '2026-12-28',
+      type: 'Day trip',
+      conditions: "One rod all day to find out what B8 does well and what it is not good at. B8 is the Major Craft MS-1 MSC-WJ731MH/GJ with the Shimano SLX DC XT 71 XG, 30lb braid and a 20lb fluorocarbon leader. Medium Heavy / Fast, 7 ft 3 in, rated 10.5-28g (0.37-0.99oz) with a practical sweet spot of 12-25g (0.42-0.88oz). It has only 2 fish logged so far, so everything below is a test, not a result. HOW TO RUN IT: spend about 25 minutes on each block, in any order, fitting around your daughter. For every block log how it casts (distance and accuracy), how the hookset feels, fish landed against fish lost, and whether you would pick B8 for that technique again: Yes, Maybe or No. Log fish on the B8 rod card with the technique. Log the weather each time it changes. At the end, write one line per block for the verdict. EXPECTATION TO CHECK (my estimate, not tested): rigs lighter than 10.5g (neko swim, weightless senko, small hardbaits) are below B8's rated floor, so they test whether it still casts them, not where it shines.",
+      setups: [
+        { code:'B8', gear:b8Gear, f1spool:'floating', lures: [
+          "BLOCK 1 - TEXAS (core test, should be in the sweet spot): Berkley Critter Hawg 4in (7.97g / 0.28oz) or Havoc Devil Spear 4in (10.82g / 0.38oz) on a 3/0 to 4/0 EWG with the 1/2 oz (14g) tungsten bullet pegged, so about 22-25g. Then a 3/4 oz (21g) or 1 oz (28g) weight if they arrived: the 1 oz rig is above the 28g ceiling, so see how it casts and where it stops being comfortable. Note the hookset through cover.",
+          "BLOCK 2 - FREE RIG AND STOP-LIMITED TEXAS (new for you): Rapala CrushCity CleanUp Craw 3.5in on a free rig, 14g bullet sliding down to a 3/0 to 4/0 hook with a bobber stop above the weight. Then the same with two bobber stops, one above and one below the weight (your stop-limited Texas). Compare how each one hooks fish and how it falls.",
+          "BLOCK 3 - CHATTERBAIT: Z-Man ChatterBait Jack Hammer 3/8oz (13.43g / 0.47oz) with a paddle tail trailer, steady retrieve ticking the weed tops, then a pause. This is a listed primary technique for B8, so it should do well. Mo-Do Baby Jack (12.20g / 0.43oz) as the second bait.",
+          "BLOCK 4 - SWIMBAIT AND JIGHEAD: Googan Saucy Swimmer 3.8in (8.92g / 0.31oz) on a 3/8 oz (10.6g) jighead, about 19.5g total, and the Itty's G40 (5.88g / 0.21oz) on a heavier jighead. If you want the ceiling test, the Megabass Magdraft Freestyle 5in (16.6g / 0.59oz) on the Mag Draft Head #6/0 (15.4g) is about 32g, above the 28g ceiling. Log how it casts.",
+          "BLOCK 5 - CRANKBAIT: Berkley SquareBull (Yellow Perch, 12.16g / 0.43oz) on a steady retrieve, deflecting off cover. Fast-action rods can rip trebles free, so count fish landed against fish lost and note it. This is the main 'is it good at this' test.",
+          "BLOCK 6 - JERKBAIT: Kingfisher Jerkbait (Yellow/Red Flame, floating, 11.54g / 0.41oz), twitch and pause. It sits just above the 10.5g floor. Then, only if there is time, the Bass Hunter Twitch Minnow (9.09g / 0.32oz), which is below the floor, to see if it still works.",
+          "BLOCK 7 - NEKO SWIM (below the floor, the stretch test): Quattro Swim Tail 5in (5.92g) or the 6th Sense Bounce Worm, on a Neko rig with a 1/16oz (1.8g) nail weight, hook point to the tail, cast far and swim it back. Total about 7.7g, under B8's 10.5g floor. Expect S3 or S7 to suit this better. The test is whether B8 can cast it and feel it at all.",
+          "OPTIONAL BLOCK 8 - WEIGHTLESS (B8's listed primary): Tiddler 5in (8.4g) or Yamasenko 4in (7.25g) weightless on an EWG, pitched to cover. Also below the 10.5g floor, so check the casting."
+        ]}
+      ],
+      notes: []
+    };
+  };
+  seedGameplanIfNeeded('b8_epic_test_2026-12-28', buildB8EpicSeedPlan());
   removeGameplanIfNeeded('hardbait_day_v1_removal_2026-12', 'hardbait_day_2026-12');
   seedGameplanIfNeeded('hardbait_day_v2_2026-12', buildHardbaitDaySeedPlan());
   // One-time edit of the owner's three saved trip plans (2026-12-23), matched by exact name. Only touches a plan that is
