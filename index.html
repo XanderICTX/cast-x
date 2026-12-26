@@ -20766,6 +20766,14 @@
   // One-time removal: deletes an already-seeded gameplan the user no longer wants, for
   // users who opened an earlier build before it was pulled. Gated by its own flag so it only
   // runs once and doesn't fight with a plan the user re-creates themselves under the same id.
+  // Plans this build replaced with a newer version. Removed on every load AND after every cloud pull, because the cloud copy
+  // still holds the old one and would otherwise bring it straight back as a duplicate.
+  var SUPERSEDED_PLAN_IDS = ['b8_epic_test_2026-12-28', 'b8_epic_test_v2_2026-12-28', 'hardbait_day_2026-12'];
+  function purgeSupersededPlans(){
+    var pl = loadPlans(), keep = pl.filter(function(p){ return SUPERSEDED_PLAN_IDS.indexOf(p.id) === -1; });
+    if(keep.length !== pl.length){ savePlans(keep); return true; }
+    return false;
+  }
   function removeGameplanIfNeeded(removeKey, planId){
     var FLAG_KEY = 'rodSetupGameplanRemove_' + removeKey;
     if(localStorage.getItem(FLAG_KEY)) return;
@@ -21124,6 +21132,7 @@
         savePlans(missingLocal.concat(cloudPlans));
         needsPush = true;
       }
+      if(purgeSupersededPlans()) needsPush = true;
       var fieldMerge = mergeAdditiveMap(localFieldBefore, loadFieldLogRod(), ['trips','fish']);
       saveFieldLogRod(fieldMerge.map);
       if(fieldMerge.changed) needsPush = true;
@@ -21455,6 +21464,7 @@
   removeGameplanIfNeeded('b8_epic_v1_removal_2026-12', 'b8_epic_test_2026-12-28');
   removeGameplanIfNeeded('b8_epic_v2_removal_2026-12', 'b8_epic_test_v2_2026-12-28');
   seedGameplanIfNeeded('b8_epic_test_v3_2026-12-28', buildB8EpicSeedPlan());
+  purgeSupersededPlans();
   // One empty B8 rod card for 28 Dec, linked to the B8 Epic Test Day plan, so it is waiting when the app is opened.
   if(!localStorage.getItem('rodSetupDayCardSeed_b8_epic_v1')){
     try{
