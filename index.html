@@ -17414,6 +17414,28 @@
     localStorage.setItem(WATERS_SEEDED_KEY, JSON.stringify(seeded));
     if(changed) saveWaters(list);
   }
+  // Aqua sessions that were in the plans and debriefs but never reached the Waters log (added 2026-12-26 from the owner's own debrief notes).
+  var WATERS_AQUA_ADD = [
+    {date:'2026-09-26', text:'Sleepover weekend on the boat. Only S2 and B2 were fished. S2 had its boat debut: 19 fish on the drop-shot and Neko lineup. B2 added 3 on the reaction and topwater side.', rod:'S2, B2', fish:'22', baits:''},
+    {date:'2026-12-05', text:'Fun weekend with my daughter. S5 (wacky only) 5 fish, S3 9 (fluke 5, Deps grub weightless 4), B6 8 (weighted fluke 3, weighted grub 5).', rod:'S5, S3, B6', fish:'22', baits:'Super Fluke, Deps grub, wacky worm'},
+    {date:'2026-12-11', text:'Birthday weekend, Friday. Counted fish only: B7 4 (Berkley Havoc green pumpkin 3, G30 1), B1 5 (weightless wacky Fat Senko), B3 2 (G40 Texas), S7 10 (weightless wacky 4in Senko and 5in Dinger), B9 4 (G30 weightless).', rod:'B7, B1, B3, S7, B9', fish:'25', baits:'Berkley Havoc, Itty G30, G40, Yamamoto Fat Senko, YUM Dinger'},
+    {date:'2026-12-12', text:'Birthday weekend, Saturday. S2 13, B2 4. S4 fished with a wacky worm and was flawless. A friend caught 3 on S4.', rod:'S2, B2, S4', fish:'17', baits:'wacky worm'},
+    {date:'2026-12-19', text:'Solo test day. TS2 9 fish, all on a 4 inch wacky worm. B10 9 fish (5 Itty G40, 2 YUM Christie Critter Bama Magic, 2 Berkley Havoc Devil Spear June Bug Red Fleck).', rod:'TS2, B10', fish:'18', baits:'Itty G40, YUM Christie Critter, Berkley Havoc Devil Spear, 4in wacky worm'},
+    {date:'2026-12-20', text:'Sunday beginner day. S1 caught 14 fish, including a 700g bass. About 27 fish between the whole group; only the 14 on S1 count towards the rod totals.', rod:'S1', fish:'14', baits:'Yamasenko 4in, Fat Senko 4in, Itty G30, Zoom Double Ringer, YUM Dinger 5in'},
+    {date:'2026-12-23', text:'Test day in wind and murky water. S3 (new Nexave) 5 fish, S8 (new Laguna) 7 fish. First-ever fish on a crankbait (S3) and on a paddle tail (S8).', rod:'S3, S8', fish:'12', baits:'McArthy Gambit, Kingfisher cranks, McArthy Fat Stumpi, Googan Saucy Swimmer'}
+  ];
+  function seedWaterSessionsIfNeeded(){
+    var FK = 'rodSetupWatersAquaAdd_v1';
+    if(localStorage.getItem(FK)) return;
+    var list = loadWaters(), aq = list.filter(function(w){ return w.id === 'aqua'; })[0];
+    if(!aq) return;
+    aq.sessions = aq.sessions || [];
+    WATERS_AQUA_ADD.forEach(function(n){
+      if(!aq.sessions.some(function(x){ return x.date === n.date && (x.text || '').slice(0, 30) === n.text.slice(0, 30); })) aq.sessions.push(JSON.parse(JSON.stringify(n)));
+    });
+    saveWaters(list);
+    try{ localStorage.setItem(FK, '1'); }catch(e){}
+  }
   function wtEsc(t){ return String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function wtTotalFish(w){
     var n = 0; (w.sessions||[]).forEach(function(s){ var m = String(s.fish||'').match(/\d+/); if(m) n += parseInt(m[0], 10); });
@@ -17448,7 +17470,7 @@
     }
   }
   (function(){
-    seedWatersIfNeeded(); seedWaterSeasonsIfNeeded(); renderWaters();
+    seedWatersIfNeeded(); seedWaterSeasonsIfNeeded(); seedWaterSessionsIfNeeded(); renderWaters();
     var panel = document.getElementById('panel-waters'); if(!panel) return;
     var today = function(){ return new Date().toISOString().slice(0,10); };
     document.getElementById('wt_add').addEventListener('click', function(){
@@ -21114,6 +21136,7 @@
       var localComboBefore = loadComboLog();
       var localListsBefore = {};
       ['rodSetupDayCards', 'rodSetupCatchEntries', 'rodSetupConditionsLog'].forEach(function(k){ try{ localListsBefore[k] = JSON.parse(localStorage.getItem(k) || '[]') || []; }catch(e){ localListsBefore[k] = []; } });
+      var localWatersBefore = []; try{ localWatersBefore = JSON.parse(localStorage.getItem('rodSetupWaters') || '[]') || []; }catch(e){ localWatersBefore = []; }
       var localToTryBefore = {}; try{ localToTryBefore = JSON.parse(localStorage.getItem('rodSetupToTry') || '{}') || {}; }catch(e){ localToTryBefore = {}; }
       if(!data[S5MIG_FLAG]){ s5MigData(function(k){ return data[k]; }, function(k, v){ data[k] = v; }); }
       if(!data[S8MIG_FLAG]){ s8MigData(function(k){ return data[k]; }, function(k, v){ data[k] = v; }); }
@@ -21140,6 +21163,21 @@
         var add = localListsBefore[k].filter(function(x){ return x && x.id != null && !have[x.id]; });
         if(add.length){ try{ localStorage.setItem(k, JSON.stringify(cloudList.concat(add))); }catch(e){} needsPush = true; }
       });
+      (function(){
+        var cloudW = []; try{ cloudW = JSON.parse(localStorage.getItem('rodSetupWaters') || '[]') || []; }catch(e){ cloudW = []; }
+        var chW = false;
+        localWatersBefore.forEach(function(lw){
+          var cw = cloudW.filter(function(x){ return x.id === lw.id; })[0];
+          if(!cw){ cloudW.push(lw); chW = true; return; }
+          ['sessions', 'seasons'].forEach(function(f){
+            cw[f] = cw[f] || [];
+            (lw[f] || []).forEach(function(it){
+              if(!cw[f].some(function(x){ return x.date === it.date && String(x.text || '').slice(0, 30) === String(it.text || '').slice(0, 30); })){ cw[f].push(it); chW = true; }
+            });
+          });
+        });
+        if(chW){ try{ localStorage.setItem('rodSetupWaters', JSON.stringify(cloudW)); }catch(e){} needsPush = true; }
+      })();
       (function(){
         var cloudTT = {}; try{ cloudTT = JSON.parse(localStorage.getItem('rodSetupToTry') || '{}') || {}; }catch(e){ cloudTT = {}; }
         var ch = false;
