@@ -22416,8 +22416,10 @@
         lic = lic ? lic.replace(/<\/div>$/, rr + '</div>') : '<div class="txsec">Licence</div><div class="txrows">' + rr + '</div>';
       }
       var cs = cards[nser(f.serial)];
-      if(cs){
-        rows += '<div class="txsec">Licence card</div><div class="txcards">' + (cs.front ? '<img loading="lazy" decoding="async" class="txCardImg" alt="Licence card front" src="' + cs.front + '">' : '') + (cs.back ? '<img loading="lazy" decoding="async" class="txCardImg" alt="Licence card back" src="' + cs.back + '">' : '') + '</div>';
+      if(cs || f.serial){
+        rows += '<div class="txsec">Licence card</div>';
+        if(cs) rows += '<div class="txcards">' + (cs.front ? '<img loading="lazy" decoding="async" class="txCardImg" alt="Licence card front" src="' + cs.front + '">' : '') + (cs.back ? '<img loading="lazy" decoding="async" class="txCardImg" alt="Licence card back" src="' + cs.back + '">' : '') + '</div>';
+        if(f.serial) rows += '<div class="modalbtns">' + ['front', 'back'].map(function(sd){ return '<label class="btn btnGhost" style="cursor:pointer;">' + (cs && cs[sd] ? 'Replace ' : 'Add ') + sd + ' photo<input type="file" accept="image/*" class="txCardFile" data-side="' + sd + '" style="display:none;"></label>'; }).join('') + '</div>';
       }
       rows += lic + sec('Other', [['Serial', f.serial],['Notes', f.notes]]);
       var tags = [f.purpose, f.optic, f.suppressor].filter(function(x){ return x; }).map(function(x){ return '<span class="txchip">' + esc(x) + '</span>'; }).join('');
@@ -22482,7 +22484,7 @@
             return hit || null;
           });
         }).then(function(meta){
-          if(!meta) return;
+          if(!meta){ if(Object.keys(cards).length) scheduleCardsUpload(); return; }
           var url = G + 'items/' + meta.id + '/content';
           idbGet('cards', function(v){
             if(v && v.etag && v.etag === meta.eTag){ cards = cardMapOf(v.obj); render(); return; }
@@ -22495,6 +22497,33 @@
       var cl = window.__castxCloud; if(!cl || !cl.signedIn()) return;
       cl.token().then(function(t){ return fetch(CARDS_URL, { method: 'PUT', headers: { 'Authorization': 'Bearer ' + t.accessToken, 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }); }).catch(function(){});
     }
+    function buildCardsObj(){
+      return { triggerx_cards: 1, firearms: list.filter(function(f){ return f.serial; }).map(function(f){
+        var c = cards[nser(f.serial)] || {};
+        return { serial: f.serial, make: f.make || '', model: f.model || '', calibre: f.calibre || '', type: f.type || '', issued: f.issued || '', renewBy: f.renewBy || '', notes: f.notes || '', front: c.front || '', back: c.back || '' };
+      }) };
+    }
+    var cardsTimer = null;
+    function scheduleCardsUpload(){
+      if(cardsTimer) clearTimeout(cardsTimer);
+      cardsTimer = setTimeout(function(){ var o = buildCardsObj(); idbSet('cards', { obj: o, etag: '' }); cardsUpload(o); }, 1500);
+    }
+    function shrinkPhoto(file, cb){
+      var fr = new FileReader();
+      fr.onload = function(){
+        var im = new Image();
+        im.onload = function(){
+          var sc = Math.min(1, 900 / Math.max(im.width, im.height));
+          var cv = document.createElement('canvas'); cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+          cb(cv.toDataURL('image/jpeg', 0.74));
+        };
+        im.onerror = function(){ cb(null); };
+        im.src = fr.result;
+      };
+      fr.onerror = function(){ cb(null); };
+      fr.readAsDataURL(file);
+    }
     var lb = document.createElement('div'); lb.id = 'txLightbox'; lb.innerHTML = '<img loading="lazy" decoding="async" alt="">'; document.body.appendChild(lb);
     lb.addEventListener('click', function(){ lb.style.display = 'none'; });
     var panel = document.getElementById('panel-trigger');
@@ -22502,6 +22531,19 @@
     load(); render();
     idbGet('cards', function(v){ if(v && v.obj){ cards = cardMapOf(v.obj); render(); } });
     window.__txReload = function(){ editing = null; load(); render(); cardsFetch(); };
+    panel.addEventListener('change', function(e){
+      var t = e.target; if(!t || !t.classList || !t.classList.contains('txCardFile')) return;
+      var c = t.closest('.txcard'); if(!c) return;
+      var f = list.filter(function(x){ return x.id === c.dataset.id; })[0]; var file = t.files && t.files[0];
+      if(!f || !f.serial || !file) return;
+      var side = t.getAttribute('data-side'); openSet[f.id] = true;
+      shrinkPhoto(file, function(url){
+        if(!url){ alert('Could not read that photo.'); return; }
+        var k = nser(f.serial); cards[k] = cards[k] || { front: '', back: '' }; cards[k][side] = url;
+        render(); scheduleCardsUpload();
+      });
+      t.value = '';
+    });
     document.getElementById('txCardsImport').addEventListener('change', function(ev){
       var file = ev.target.files[0]; if(!file) return;
       var r = new FileReader();
