@@ -747,6 +747,8 @@
       <div class="hubn"></div><div class="hubt">To Try</div><div class="hubp">New techniques and lures to try next</div></div>
       <div class="hubcard" data-goto="waters" role="button" tabindex="0">
       <div class="hubn"></div><div class="hubt">Waters</div><div class="hubp">Dam and venue notes, seasons and session log</div></div>
+      <div class="hubcard" data-goto="rotation" role="button" tabindex="0">
+      <div class="hubn">0</div><div class="hubt">Rotation</div><div class="hubp">Total fish caught, rod by rod</div></div>
       <div class="hubcard" data-goto="gameplan" role="button" tabindex="0">
       <div class="hubn"></div><div class="hubt">Gameplans</div><div class="hubp">Trip plans and test days</div></div>
       <div class="hubcard" data-goto="pack" role="button" tabindex="0">
@@ -14821,6 +14823,7 @@
 
   <section class="panel" id="panel-rotation">
     <div class="sectiontitle">Rotation</div>
+    <div class="card" id="fishTotalCard"></div>
     <div class="colorlegend">
       <span class="colorlegenditem"><span class="colorlegendswatch" style="background:var(--type-spinning);"></span>Spinning</span>
       <span class="colorlegenditem"><span class="colorlegendswatch" style="background:var(--type-baitcaster);"></span>Baitcaster</span>
@@ -17705,7 +17708,20 @@
       el.addEventListener('click', function(){ jumpToRod(el.dataset.code); });
     });
   }
+  function renderFishTotals(){
+    var box = document.getElementById('fishTotalCard');
+    var rods = (typeof gpAllRods === 'function') ? gpAllRods() : [];
+    var rows = [], total = 0;
+    rods.forEach(function(r){ var f = 0; try{ f = computeRodStats(r.code).fish || 0; }catch(e){} if(f > 0){ rows.push({code:r.code, fish:f}); total += f; } });
+    rows.sort(function(a, b){ return b.fish - a.fish; });
+    if(box){
+      box.innerHTML = '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;"><span style="font-size:30px;font-weight:800;color:var(--accent-text);line-height:1;">' + total + '</span><span class="cardtitle" style="margin:0;">fish caught in total</span></div>' +
+        (rows.length ? '<div class="ttChips" style="margin-top:8px;">' + rows.map(function(r){ return '<span class="ttChip" style="cursor:default;"><b>' + escHtml(r.code) + '</b> ' + r.fish + '</span>'; }).join(' ') + '</div>' : '<div class="tagline">No fish logged yet.</div>');
+    }
+    var hub = document.querySelector('.hubcard[data-goto="rotation"] .hubn'); if(hub) hub.textContent = String(total);
+  }
   function refreshRotation(){
+    renderFishTotals();
     hydrateRotationBadges();
     renderRotationTable();
     // Fix (2026-09-20): this used to skip the Tested/Fish-Caught pills, so a trip logged via a
@@ -18034,7 +18050,7 @@
     var sel = document.getElementById('qcRod'); if(!sel) return;
     sel.innerHTML = ALL_RODS_FOR_PLAN.map(function(r){ return '<option value="' + r.code + '">' + escHtml(r.code) + ' - ' + escHtml(r.name) + '</option>'; }).join('');
     document.getElementById('qcDate').value = new Date().toISOString().slice(0, 10);
-    qcBuildBaits(); qcPlanOptions(); qcRender(); qcInsights(); condInit(); dcInit();
+    qcBuildBaits(); qcPlanOptions(); qcRender(); qcInsights(); condInit(); dcInit(); renderFishTotals();
     document.getElementById('qcDate').addEventListener('change', function(){ document.getElementById('qcPlan').value = ''; qcPlanOptions(); });
     document.getElementById('qcAdd').addEventListener('click', qcAdd);
     var now = new Date(); document.getElementById('qcTime').value = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
@@ -21148,6 +21164,7 @@
       if(ensureOwnerFixups()) needsPush = true;
       if(needsPush) scheduleCloudPush();
       reapplyPersistedState();
+      if(typeof renderFishTotals === 'function') renderFishTotals();
       if(window.__txReload) window.__txReload();
       if(window.__twoRodReload) window.__twoRodReload();
       if(window.__qcReload) window.__qcReload();
@@ -21499,6 +21516,38 @@
     };
   };
   seedGameplanIfNeeded('b2_s4_focus_2026-12', buildB2S4FocusSeedPlan());
+  var buildB1FocusSeedPlan = function(){
+    var b1Gear = (packDefaults['B1'] || []).map(function(g){ return {text:g, checked:true}; });
+    var s5Gear = (packDefaults['S5'] || []).map(function(g){ return {text:g, checked:true}; });
+    b1Gear.push({text:"Phone or notebook: start a B1 rod card on the Rotation tab and log each fish with its technique, time and weight", checked:true});
+    b1Gear.push({text:"Gentle hooksets only: B1 uses light-wire finesse hooks. Keep the rod at about 45 degrees on a fight and net anything over 1kg (from B1's own notes)", checked:true});
+    s5Gear.push({text:"S5 is the break rod: it is not yet field-tested and still carries the 14lb braid from its time on S7, so check the line before you rely on it", checked:true});
+    return {
+      id: 'b1_focus_2026-12',
+      name: 'B1 Focus Day (Zodias BFS finesse), S5 as the break rod',
+      date: '',
+      type: 'Day trip',
+      conditions: "A full day to give B1 the attention it deserves. B1 is the Shimano Zodias 167M-S/2 (6 ft 7 in, Ex-Fast with a solid TAFTEC Alpha tip, rated 4-15g with a field sweet spot of about 8.3g) with the Abu Garcia Zenon MG7-L 7.5:1, 15lb Predator Pro braid (PE 1.2) and a 14lb leader. It has about 4 fish logged, so everything below is a test, not a result. Your own notes say its solid tip makes it your closest baitcaster match for jerkbaits and that it is a pitching and skipping platform, not a long-cast rod. S5 (Pioneer Tiny Terror, 4 ft 6 in Ultra Light, rated 2-14g, 1-6lb line) comes along as the break rod for when you want a rest. It is also untested. HOW TO RUN IT: stay on B1 for the day, work the blocks in any order, and for every block log how it casts, how the hookset feels, fish landed against lost, and Yes, Maybe or No for picking B1 for that technique again. Start a B1 rod card and log the weather as it changes. When you pick up S5, start its own rod card so its fish count separately.",
+      setups: [
+        { code:'B1', gear:b1Gear, f1spool:'floating', lures: [
+          "B1 BLOCK 1 - JIG AND TRAILER, DOCK SKIPPING (the field sweet spot, about 8.3g): Keitech Tungsten Jig 1/4oz (7.61g / 0.27oz) with a small trailer, skipped under docks and pitched to cover. Then the Bass Hunter Tungsten Flip Jig 3/8oz (9.76g / 0.34oz) to see where the rod starts to feel loaded.",
+          "B1 BLOCK 2 - WEIGHTLESS RIBBON-TAIL: Itty's G40 (5.88g / 0.21oz) weightless on a light-wire hook, worked along weed edges and docks, then the same with a 2g bullet (your S3 catches on the G40 were on that weight).",
+          "B1 BLOCK 3 - NEKO SWIM (7.7g, inside the sweet spot): Quattro Swim Tail 5in (5.92g) on a Neko rig with a 1/16oz (1.8g) nail weight, hook point to the tail, cast and swim it back. On B8 this was below the floor, so this is where it should shine.",
+          "B1 BLOCK 4 - NEKO AND WACKY: Yamasenko 4in (7.25g) wacky rigged, and the 6th Sense Bounce Worm (5.92g) on a Neko rig. Light-wire hook, gentle hookset.",
+          "B1 BLOCK 5 - JERKBAIT (the solid-tip test): Penex Patrician 95 (6.40g / 0.23oz), Kingfisher Pencil (5.13g / 0.18oz) and Shimano Bantam 85 (5.90g / 0.21oz). Your guide rates B1 the closest baitcaster match for jerkbaits because the solid tip cushions the trebles. Count landed against lost.",
+          "B1 BLOCK 6 - SMALL CRANK AND TOPWATER: Salmo Rattlin' Hornet 4.5cm (5.68g / 0.20oz), Kingfisher Rattling Crank (6.74g / 0.24oz) and Sensation Mini Pop (7.09g / 0.25oz).",
+          "B1 BLOCK 7 - LIGHT TEXAS: Berkley Critter Hawg 4in (7.97g / 0.28oz) weightless or on a 2g bullet, about 10g, pitched to cover. Keep it under the 15g ceiling.",
+          "B1 BLOCK 8 - SWIMBAIT ON A LIGHT JIGHEAD: Googan Saucy Swimmer 3.8in (8.92g / 0.31oz) on a 1/8oz (3.54g) jighead, about 12.5g, below the 15g ceiling.",
+          "B1 THE QUESTION: what does B1 do better than B9, B3 and S3? Write one line at the end of the day."
+        ]},
+        { code:'S5', gear:s5Gear, f1spool:'floating', lures: [
+          "S5 BREAK ROD (untested, use it when you want a rest): Ned rig on an Eagle Claw Lazer Sharp Weedless Finesse Jig 1/16oz (1.8g) with a cut worm, or a small jighead with a small plastic, in the 2-14g window. Note how it casts and whether the 4 ft 6 in length is comfortable for a whole session. Log it on its own S5 rod card."
+        ]}
+      ],
+      notes: []
+    };
+  };
+  seedGameplanIfNeeded('b1_focus_2026-12', buildB1FocusSeedPlan());
   seedGameplanIfNeeded('b8_epic_test_v3_2026-12-28', buildB8EpicSeedPlan());
   purgeSupersededPlans();
   // One empty B8 rod card for 28 Dec, linked to the B8 Epic Test Day plan, so it is waiting when the app is opened.
@@ -21572,6 +21621,8 @@
     renderPlans();
   }
   patchTripPlansIfNeeded();
+  if(typeof renderFishTotals === 'function') renderFishTotals();
+  setTimeout(function(){ if(typeof renderFishTotals === 'function') renderFishTotals(); }, 0);
   seedGameplanIfNeeded('xfactor_2026-08-10', buildXFactorSeedPlan());
   seedGameplanIfNeeded('aquaparadisimo_2026-08-30', buildAquaParadisimoSeedPlan());
   // s0b6_test_2026-09-05 seed call removed 2026-09 at the user's request — see removal call below.
