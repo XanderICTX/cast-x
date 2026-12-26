@@ -21463,6 +21463,42 @@
   };
   removeGameplanIfNeeded('b8_epic_v1_removal_2026-12', 'b8_epic_test_2026-12-28');
   removeGameplanIfNeeded('b8_epic_v2_removal_2026-12', 'b8_epic_test_v2_2026-12-28');
+  var buildB2S4FocusSeedPlan = function(){
+    var b2Gear = (packDefaults['B2'] || []).map(function(g){ return {text:g, checked:true}; });
+    var s4Gear = (packDefaults['S4'] || []).map(function(g){ return {text:g, checked:true}; });
+    b2Gear.push({text:"Phone or notebook: start a B2 rod card and an S4 rod card on the Rotation tab, and log each fish with its technique, time and weight", checked:true});
+    b2Gear.push({text:"Clips or snaps for quick changes between chatterbaits, jigs and hardbaits", checked:true});
+    s4Gear.push({text:"S4 is on 15lb Predator Pro braid (PE 1.2) with a 14lb leader, not yet field-tested on this line: check the leader knot before you start", checked:true});
+    return {
+      id: 'b2_s4_focus_2026-12',
+      name: 'B2 + S4 Focus Day (give the neglected rods a proper go)',
+      date: '',
+      type: 'Day trip',
+      conditions: "Two rods that get less water time than they deserve. B2 is the Okuma Psycho Stick PS-C-702MH (Medium-Heavy / Fast, 7 ft, 2-piece, rated 7.09-21.26g with a 9-13g sweet spot) with the Abu Garcia Jordan Lee Signature 7.1:1, which you say has brought it to life. S4 is the Okuma Tactical Mission TTM-S-702MH (Medium-Heavy spinning, 7 ft, 2-piece, rated 7.09-42.5g with an estimated 13-21g sweet spot) with the Creed K 3000. You have mostly fished S4 like a softer S6, so the question for S4 is what you may be missing when it is used as the bridge rod it was bought to be. B2 has about 4 trips and 7 fish logged, so everything here is a test, not a result. HOW TO RUN IT: fish the same bait on both rods where you can (chatterbait, swim jig, Texas) and log which one casts better, hooks more fish and feels better for that technique. Count fish landed against lost on the trebles. Start a rod card for each rod and log the weather as it changes. At the end write one line per block: Yes, Maybe or No for picking that rod for that technique again.",
+      setups: [
+        { code:'B2', gear:b2Gear, f1spool:'floating', lures: [
+          "B2 BLOCK 1 - CHATTERBAIT (same bait on S4): Z-Man ChatterBait Jack Hammer 3/8oz (13.43g / 0.47oz) with a paddle tail trailer, and Mo-Do Baby Jack (12.20g / 0.43oz). Steady retrieve ticking the weed tops, then a pause.",
+          "B2 BLOCK 2 - SWIM JIG (same bait on S4): Googan Grass Hero Swim Jig 3/8oz (12.81g / 0.45oz) or Dirty Jigs Compact Swim Jig (11.99g / 0.42oz) with a paddle tail trailer, swum just over the weed tops.",
+          "B2 BLOCK 3 - TEXAS (same bait on S4): Berkley Critter Hawg 4in (7.97g / 0.28oz) on a 3/8oz (10.6g) bullet, about 18.6g, which stays inside B2's 21.26g ceiling. Pitch it to cover.",
+          "B2 BLOCK 4 - SKIRTED JIG AND TRAILER: Dirty Jigs Finesse Jig 3/8oz (12.38g / 0.44oz) or Bass Hunter Tungsten Flip Jig 3/8oz (9.76g / 0.34oz) with a craw trailer, pitched and hopped.",
+          "B2 BLOCK 5 - SPINNERBAIT: Booyah Pond Magic Heavy (10.45g / 0.37oz), slow-rolled along cover.",
+          "B2 BLOCK 6 - SQUAREBILL (treble test): Berkley SquareBull (Yellow Perch, 12.16g / 0.43oz) on a steady retrieve, deflecting off cover. B2 has a Fast tip, which can rip trebles free, so count fish landed against lost.",
+          "B2 BLOCK 7 - JERKBAIT AND LIPLESS (treble test): Kingfisher Jerkbait (Yellow/Red Flame, 11.54g / 0.41oz) and Berkley Warpig (11.95g / 0.42oz). Same question: does the Fast tip cope with trebles, and is B7 the better rod for these?"
+        ]},
+        { code:'S4', gear:s4Gear, f1spool:'floating', lures: [
+          "S4 BLOCK 1 - CHATTERBAIT (same bait as on B2): Z-Man ChatterBait Jack Hammer 3/8oz (13.43g / 0.47oz). S4's notes list chatterbaits, swim jigs and mid-weight Texas as its bridge jobs. Note casting, hookups and feel against B2.",
+          "S4 BLOCK 2 - SWIM JIG (same bait as on B2): Googan Grass Hero Swim Jig 3/8oz (12.81g / 0.45oz).",
+          "S4 BLOCK 3 - TEXAS (same bait as on B2): Berkley Critter Hawg 4in (7.97g) on a 3/8oz (10.6g) bullet, about 18.6g, then the Havoc Devil Spear 4in (10.82g) on a 1/2oz (14g) bullet, about 24.8g, which is above the 13-21g sweet spot, to see how it loads.",
+          "S4 BLOCK 4 - SWIMBAIT ON A JIGHEAD: Googan Saucy Swimmer 3.8in (8.92g / 0.31oz) on a 3/8oz (10.6g) jighead, about 19.5g, inside the sweet spot.",
+          "S4 BLOCK 5 - SPINNERBAIT AND SQUAREBILL: Booyah Pond Magic Heavy (10.45g / 0.37oz) and Berkley SquareBull (12.16g / 0.43oz). S4's notes say the 5.2:1 Creed K keeps spinnerbaits and mid-depth cranks running true.",
+          "S4 BLOCK 6 - CEILING PUSH (occasional use): Rapala Walk'n Roll 13 (28.72g / 1.01oz) with a smooth sweeping lob, not a snap. It is well above the sweet spot, so the test is whether it casts cleanly at all.",
+          "S4 THE QUESTION: what has S4 been doing that B2 or S3 does better, and what does it do that they cannot? Write one line at the end of the day."
+        ]}
+      ],
+      notes: []
+    };
+  };
+  seedGameplanIfNeeded('b2_s4_focus_2026-12', buildB2S4FocusSeedPlan());
   seedGameplanIfNeeded('b8_epic_test_v3_2026-12-28', buildB8EpicSeedPlan());
   purgeSupersededPlans();
   // One empty B8 rod card for 28 Dec, linked to the B8 Epic Test Day plan, so it is waiting when the app is opened.
