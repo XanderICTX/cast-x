@@ -21047,6 +21047,9 @@
       var localDirectBefore = loadDirectLog();
       var localCatchBefore = loadCatchLog();
       var localComboBefore = loadComboLog();
+      var localListsBefore = {};
+      ['rodSetupDayCards', 'rodSetupCatchEntries', 'rodSetupConditionsLog'].forEach(function(k){ try{ localListsBefore[k] = JSON.parse(localStorage.getItem(k) || '[]') || []; }catch(e){ localListsBefore[k] = []; } });
+      var localToTryBefore = {}; try{ localToTryBefore = JSON.parse(localStorage.getItem('rodSetupToTry') || '{}') || {}; }catch(e){ localToTryBefore = {}; }
       if(!data[S5MIG_FLAG]){ s5MigData(function(k){ return data[k]; }, function(k, v){ data[k] = v; }); }
       if(!data[S8MIG_FLAG]){ s8MigData(function(k){ return data[k]; }, function(k, v){ data[k] = v; }); }
       if(!data[TRAVELMIG_FLAG]){ travelMigData(function(k){ return data[k]; }, function(k, v){ data[k] = v; }); }
@@ -21064,6 +21067,24 @@
         return lp || cp;
       });
       var needsPush = false;
+      // Lists of entries (rod cards, catch entries, conditions) and the To Try map are merged by id, not overwritten,
+      // so something added on this device that the cloud copy has not heard of yet is kept.
+      Object.keys(localListsBefore).forEach(function(k){
+        var cloudList = []; try{ cloudList = JSON.parse(localStorage.getItem(k) || '[]') || []; }catch(e){ cloudList = []; }
+        var have = {}; cloudList.forEach(function(x){ if(x && x.id != null) have[x.id] = 1; });
+        var add = localListsBefore[k].filter(function(x){ return x && x.id != null && !have[x.id]; });
+        if(add.length){ try{ localStorage.setItem(k, JSON.stringify(cloudList.concat(add))); }catch(e){} needsPush = true; }
+      });
+      (function(){
+        var cloudTT = {}; try{ cloudTT = JSON.parse(localStorage.getItem('rodSetupToTry') || '{}') || {}; }catch(e){ cloudTT = {}; }
+        var ch = false;
+        Object.keys(localToTryBefore).forEach(function(id){
+          var l = localToTryBefore[id];
+          if(!cloudTT[id]){ cloudTT[id] = l; ch = true; }
+          else if((l.sinker || l.jig) && (cloudTT[id].sinker !== l.sinker || cloudTT[id].jig !== l.jig || cloudTT[id].text !== l.text)){ cloudTT[id] = l; ch = true; }
+        });
+        if(ch){ try{ localStorage.setItem('rodSetupToTry', JSON.stringify(cloudTT)); }catch(e){} needsPush = true; }
+      })();
       if(missingLocal.length || locallyPatchedPlanIds.length){
         savePlans(missingLocal.concat(cloudPlans));
         needsPush = true;
@@ -21416,7 +21437,7 @@
   // One-time edit of the owner's three saved trip plans (2026-12-23), matched by exact name. Only touches a plan that is
   // found, adds rather than deletes, and sets its flag only once all three were found, so it retries until the plans exist.
   function patchTripPlansIfNeeded(){
-    var FLAG = 'rodSetupPlanPatch_dec_trips_v1';
+    var FLAG = 'rodSetupPlanPatch_dec_trips_v2';
     if(localStorage.getItem(FLAG)) return;
     var plans = loadPlans();
     function findPlan(nm){ return plans.filter(function(p){ return String(p.name || '').trim().toLowerCase() === nm.toLowerCase(); })[0]; }
@@ -21464,6 +21485,7 @@
       if(texts.length && window.castxToTryPlanHTML){ p.packHtml = window.castxToTryPlanHTML(texts); if(window.castxToTryPack) p.pack = window.castxToTryPack(texts); }
     });
     savePlans(plans);
+    [pNeko, pPunch, pShaky].forEach(function(p){ if(typeof locallyPatchedPlanIds !== 'undefined' && locallyPatchedPlanIds.indexOf(p.id) === -1) locallyPatchedPlanIds.push(p.id); });
     try{ localStorage.setItem(FLAG, '1'); }catch(e){}
     if(window.castxToTryRender) window.castxToTryRender();
     renderPlans();
