@@ -674,6 +674,10 @@
   .txcard>summary{cursor:pointer;}
   .txrow{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;}
   .txrow span{opacity:.7;}
+  .txcards{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;}
+  .txcards img{width:calc(50% - 4px);max-width:360px;border-radius:8px;cursor:zoom-in;}
+  #txLightbox{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.92);z-index:99999;display:none;align-items:center;justify-content:center;padding:10px;}
+  #txLightbox img{max-width:100%;max-height:100%;}
   .txsec{margin:10px 0 2px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent-text,#2F6FE0);font-weight:700;}
   .txmods{margin:4px 0 0 18px;padding:0;font-size:13px;}
   .txwide{grid-column:1/-1;}
@@ -15928,6 +15932,7 @@
         <button class="btn" id="txAdd" type="button">Add firearm</button>
         <button class="btn btnGhost" id="txExport" type="button">Export register</button>
         <label class="btn btnGhost" style="cursor:pointer;">Import register<input type="file" accept="application/json" id="txImport" style="display:none;"></label>
+        <label class="btn btnGhost" style="cursor:pointer;">Import licence cards<input type="file" accept="application/json" id="txCardsImport" style="display:none;"></label>
       </div>
     </div>
     <div id="txSummary"></div>
@@ -21050,6 +21055,7 @@
     return cloudMsal.acquireTokenSilent({ scopes:['Files.ReadWrite'], account: cloudAccount })
       .catch(function(){ return cloudMsal.acquireTokenRedirect({ scopes:['Files.ReadWrite'], account: cloudAccount }); });
   }
+  window.__castxCloud = { token: function(){ return cloudGetToken(); }, signedIn: function(){ return !!(cloudMsal && cloudAccount); } };
   function cloudPush(){
     if(!cloudAccount) return;
     if(cloudSyncInFlight){ cloudSyncPending = true; return; }
@@ -22409,6 +22415,10 @@
         var rr = '<div class="txrow"><span>Renew by</span><b style="' + col + '">' + esc(renew) + '</b></div>';
         lic = lic ? lic.replace(/<\/div>$/, rr + '</div>') : '<div class="txsec">Licence</div><div class="txrows">' + rr + '</div>';
       }
+      var cs = cards[nser(f.serial)];
+      if(cs){
+        rows += '<div class="txsec">Licence card</div><div class="txcards">' + (cs.front ? '<img loading="lazy" decoding="async" class="txCardImg" alt="Licence card front" src="' + cs.front + '">' : '') + (cs.back ? '<img loading="lazy" decoding="async" class="txCardImg" alt="Licence card back" src="' + cs.back + '">' : '') + '</div>';
+      }
       rows += lic + sec('Other', [['Serial', f.serial],['Notes', f.notes]]);
       var tags = [f.purpose, f.optic, f.suppressor].filter(function(x){ return x; }).map(function(x){ return '<span class="txchip">' + esc(x) + '</span>'; }).join('');
       return '<details class="card txcard searchable" data-id="' + f.id + '"' + (openSet[f.id] ? ' open' : '') + '><summary class="cardtitle">' + esc(f.id) + ' &middot; ' + title + '<div class="txchips">' + tags + '</div></summary>' + rows +
@@ -22429,10 +22439,71 @@
       out.mods = (out.mods || '').split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x; });
       return out;
     }
+    // ---- licence card photos (private: OneDrive + this device only, never in the public build) ----
+    var cards = {};
+    var CARDS_URL = 'https://graph.microsoft.com/v1.0/me/drive/root:/Fishing/triggerx_cards.json:/content';
+    var CARDS_META = 'https://graph.microsoft.com/v1.0/me/drive/root:/Fishing/triggerx_cards.json';
+    function nser(s){ return String(s || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); }
+    function idb(cb){ try{ var rq = indexedDB.open('triggerx_cards_db', 1); rq.onupgradeneeded = function(){ rq.result.createObjectStore('kv'); }; rq.onsuccess = function(){ cb(rq.result); }; rq.onerror = function(){ cb(null); }; }catch(e){ cb(null); } }
+    function idbGet(k, cb){ idb(function(db){ if(!db) return cb(null); try{ var r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = function(){ cb(r.result || null); }; r.onerror = function(){ cb(null); }; }catch(e){ cb(null); } }); }
+    function idbSet(k, v, cb){ idb(function(db){ if(!db){ if(cb) cb(); return; } try{ var t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = function(){ if(cb) cb(); }; t.onerror = function(){ if(cb) cb(); }; }catch(e){ if(cb) cb(); } }); }
+    function cardMapOf(obj){
+      var m = {};
+      ((obj && obj.firearms) || []).forEach(function(n){ var k = nser(n.serial); if(k && (n.front || n.back)) m[k] = { front: n.front || '', back: n.back || '' }; });
+      return m;
+    }
+    // full = merge the firearm details into the register (adds missing firearms by serial, fills blank fields only, never overwrites)
+    function applyCards(obj, etag, full, cb){
+      var arr = obj && obj.firearms; if(!Array.isArray(arr)){ if(cb) cb(0, 0); return; }
+      var added = 0;
+      if(full){
+        load();
+        arr.forEach(function(n){
+          var key = nser(n.serial); if(!key) return;
+          var f = list.filter(function(x){ return nser(x.serial) === key; })[0];
+          if(!f){ f = { id: nextId() }; list.push(f); added++; }
+          ['make', 'model', 'calibre', 'type', 'issued', 'renewBy', 'serial', 'notes'].forEach(function(k){ if(n[k] && !f[k]) f[k] = n[k]; });
+        });
+        save();
+      }
+      cards = cardMapOf(obj);
+      idbSet('cards', { obj: obj, etag: etag || '' }, function(){ render(); if(cb) cb(arr.length, added); });
+    }
+    function cardsFetch(){
+      var cl = window.__castxCloud; if(!cl || !cl.signedIn()) return;
+      cl.token().then(function(t){
+        var h = { 'Authorization': 'Bearer ' + t.accessToken };
+        return fetch(CARDS_META, { headers: h }).then(function(r){ if(r.status === 404) return null; if(!r.ok) throw new Error('meta'); return r.json(); }).then(function(meta){
+          if(!meta) return;
+          idbGet('cards', function(v){
+            if(v && v.etag && v.etag === meta.eTag){ cards = cardMapOf(v.obj); render(); return; }
+            fetch(CARDS_URL, { headers: h }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if(d) applyCards(d, meta.eTag, true); });
+          });
+        });
+      }).catch(function(){});
+    }
+    function cardsUpload(obj){
+      var cl = window.__castxCloud; if(!cl || !cl.signedIn()) return;
+      cl.token().then(function(t){ return fetch(CARDS_URL, { method: 'PUT', headers: { 'Authorization': 'Bearer ' + t.accessToken, 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }); }).catch(function(){});
+    }
+    var lb = document.createElement('div'); lb.id = 'txLightbox'; lb.innerHTML = '<img loading="lazy" decoding="async" alt="">'; document.body.appendChild(lb);
+    lb.addEventListener('click', function(){ lb.style.display = 'none'; });
     var panel = document.getElementById('panel-trigger');
     if(!panel) return;
     load(); render();
-    window.__txReload = function(){ editing = null; load(); render(); };
+    idbGet('cards', function(v){ if(v && v.obj){ cards = cardMapOf(v.obj); render(); } });
+    window.__txReload = function(){ editing = null; load(); render(); cardsFetch(); };
+    document.getElementById('txCardsImport').addEventListener('change', function(ev){
+      var file = ev.target.files[0]; if(!file) return;
+      var r = new FileReader();
+      r.onload = function(){
+        try{
+          var d = JSON.parse(r.result);
+          applyCards(d, '', true, function(n, added){ alert('Licence cards loaded for ' + n + ' firearms (' + added + ' added to the register).'); cardsUpload(d); });
+        }catch(err){ alert('That file is not a Trigger-X licence cards file.'); }
+      };
+      r.readAsText(file); ev.target.value = '';
+    });
     document.getElementById('txAdd').addEventListener('click', function(){
       var f = {id: nextId()}; list.push(f); editing = f.id; save(); render();
     });
@@ -22440,6 +22511,7 @@
       var t = e.target; if(t && t.classList && t.classList.contains('txcard')) openSet[t.dataset.id] = t.open;
     }, true);
     panel.addEventListener('click', function(e){
+      if(e.target.classList.contains('txCardImg')){ lb.firstChild.src = e.target.getAttribute('src'); lb.style.display = 'flex'; return; }
       var c = e.target.closest('.txcard'); if(!c) return;
       var id = c.dataset.id; var f = list.filter(function(x){ return x.id === id; })[0]; if(!f) return;
       if(e.target.classList.contains('txEdit')){ editing = id; openSet[id] = true; render(); }
