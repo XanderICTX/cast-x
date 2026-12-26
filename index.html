@@ -22473,11 +22473,20 @@
       var cl = window.__castxCloud; if(!cl || !cl.signedIn()) return;
       cl.token().then(function(t){
         var h = { 'Authorization': 'Bearer ' + t.accessToken };
-        return fetch(CARDS_META, { headers: h }).then(function(r){ if(r.status === 404) return null; if(!r.ok) throw new Error('meta'); return r.json(); }).then(function(meta){
+        var G = 'https://graph.microsoft.com/v1.0/me/drive/';
+        // find the file: fixed path first, then a drive-wide search by name (so it is found wherever OneDrive keeps it)
+        return fetch(CARDS_META, { headers: h }).then(function(r){
+          if(r.ok) return r.json();
+          return fetch(G + 'root/search(q=' + String.fromCharCode(39) + 'triggerx_cards' + String.fromCharCode(39) + ')', { headers: h }).then(function(x){ return x.ok ? x.json() : null; }).then(function(j){
+            var hit = j && (j.value || []).filter(function(i){ return i.name === 'triggerx_cards.json' && i.file; })[0];
+            return hit || null;
+          });
+        }).then(function(meta){
           if(!meta) return;
+          var url = G + 'items/' + meta.id + '/content';
           idbGet('cards', function(v){
             if(v && v.etag && v.etag === meta.eTag){ cards = cardMapOf(v.obj); render(); return; }
-            fetch(CARDS_URL, { headers: h }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if(d) applyCards(d, meta.eTag, true); });
+            fetch(url, { headers: h }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if(d) applyCards(d, meta.eTag, true); });
           });
         });
       }).catch(function(){});
