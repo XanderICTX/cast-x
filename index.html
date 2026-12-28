@@ -17821,7 +17821,7 @@
     var catches = qcLoad().filter(function(x){ return x.planId === planId && !x.noCount; });
     if(catches.length){
       out += '<div class="techhow"><span class="lbl">Catch log</span></div><ul style="margin:2px 0 6px 18px;padding:0;">' + catches.map(function(x){
-        return '<li>' + escHtml(x.time || '') + ' ' + escHtml(x.rod) + (x.baitLabel ? ', ' + escHtml(x.baitLabel) : '') + (x.tech ? ', ' + escHtml(x.tech) : '') + (x.weight ? ', ' + x.weight + ' g' : '') + (x.count > 1 ? ', ' + x.count + ' fish' : '') + '</li>';
+        return '<li>' + escHtml(x.time || '') + ' ' + escHtml(x.rod) + (x.baitLabel ? ', ' + escHtml(x.baitLabel) : '') + (x.tech ? ', ' + escHtml(x.tech) : '') + (x.weight ? ', ' + x.weight + ' g' : '') + (x.count > 1 ? ', ' + x.count + ' fish' : '') + (x.spot ? ' @ ' + escHtml(x.spot) : '') + '</li>';
       }).join('') + '</ul>';
     }
     return out;
@@ -17981,6 +17981,7 @@
   function dcCardHTML(card){
     var sm = dcSummary(card), f = dcFish(card);
     var head = '<div class="cardhead"><div><div class="cardtitle">' + escHtml(card.rod) + ' &middot; ' + escHtml(card.date) + (card.closed ? ' (closed)' : '') + '</div><div class="cardsub">' + [dcPlanName(card.planId), card.spot].filter(function(x){ return x; }).map(escHtml).join(' &middot; ') + '</div></div></div>';
+    head += '<div style="margin:6px 0;"><input type="text" class="dcSpotIn" data-cid="' + card.id + '" value="' + escAttr(card.spot || '') + '" placeholder="Location (e.g. Swim 1, Aqua Paradiso)" style="width:62%;"> <button type="button" class="subtab" data-dc="spot" data-cid="' + card.id + '">Save location</button></div>';
     var tl = Object.keys(sm.techs).map(function(k){ return escHtml(k) + ' ' + sm.techs[k]; }).join(', ');
     var summary = '<div class="techhow"><span class="lbl">Total</span> ' + sm.n + ' fish' + (sm.wt ? ' &middot; ' + sm.wt + ' g in total' : '') + (sm.big ? ' &middot; biggest ' + sm.big + ' g' : '') + (sm.first ? ' &middot; ' + escHtml(sm.first) + (sm.last !== sm.first ? ' to ' + escHtml(sm.last) : '') : '') + (tl ? ' &middot; ' + tl : '') + '</div>';
     var rows = f.map(function(x){
@@ -18080,6 +18081,12 @@
       if(a === 'close'){ card.closed = true; dcSave(cards); dcRender(); }
       else if(a === 'reopen'){ card.closed = false; dcSave(cards); dcRender(); }
       else if(a === 'del'){ dcSave(cards.filter(function(c){ return c.id !== cid; })); dcRender(); }
+      else if(a === 'spot'){
+        var sin = list.querySelector('.dcSpotIn[data-cid="' + cid + '"]'), sv = sin ? sin.value.trim() : '';
+        card.spot = sv; dcSave(cards);
+        var ql = qcLoad(); ql.forEach(function(x){ if(x.cardId === cid) x.spot = sv; }); qcSave(ql);
+        dcRender(); if(typeof renderPlans === 'function') renderPlans();
+      }
     });
     dcRender();
   }
