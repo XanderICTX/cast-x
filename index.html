@@ -17790,10 +17790,17 @@
     var a = qcLoad().slice(-8).reverse();
     if(!a.length){ box.innerHTML = '<div class="tagline">No catches logged here yet.</div>'; return; }
     box.innerHTML = a.map(function(e){
-      return '<div class="qcrow"><span>' + escHtml(e.date) + ' &middot; <b>' + escHtml(e.rod) + '</b> &middot; ' + e.count + ' fish' + (e.trip ? ' (+1 trip)' : '') + (e.time ? ' ' + escHtml(e.time) : '') + (e.weight ? ' &middot; ' + e.weight + ' g' : '') + (e.waterTemp != null ? ' &middot; water ' + e.waterTemp + 'C' : '') + (e.airTemp != null ? ' &middot; air ' + e.airTemp + 'C' : '') + (e.spot ? ' &middot; ' + escHtml(e.spot) : '') + (e.gps ? ' &middot; <a href="https://www.google.com/maps?q=' + e.gps.lat + ',' + e.gps.lon + '" target="_blank" rel="noopener">map</a>' : '') + (e.baitLabel ? ' &middot; ' + escHtml(e.baitLabel) : '') + (e.tech ? ' &middot; ' + escHtml(e.tech) : '') + (e.note ? ' &middot; ' + escHtml(e.note) : '') + '</span><button type="button" data-qcundo="' + e.id + '">Undo</button></div>';
+      return '<div class="qcrow"><span>' + escHtml(e.date) + ' &middot; <b>' + escHtml(e.rod) + '</b> &middot; ' + e.count + ' fish' + (e.trip ? ' (+1 trip)' : '') + (e.time ? ' ' + escHtml(e.time) : '') + (e.weight ? ' &middot; ' + e.weight + ' g' : '') + (e.waterTemp != null ? ' &middot; water ' + e.waterTemp + 'C' : '') + (e.airTemp != null ? ' &middot; air ' + e.airTemp + 'C' : '') + (e.spot ? ' &middot; ' + escHtml(e.spot) : '') + (e.gps ? ' &middot; <a href="https://www.google.com/maps?q=' + e.gps.lat + ',' + e.gps.lon + '" target="_blank" rel="noopener">map</a>' : '') + (e.baitLabel ? ' &middot; ' + escHtml(e.baitLabel) : '') + (e.tech ? ' &middot; ' + escHtml(e.tech) : '') + (e.note ? ' &middot; ' + escHtml(e.note) : '') + '</span><button type="button" data-qcspot="' + e.id + '">Location</button><button type="button" data-qcundo="' + e.id + '">Undo</button></div>';
     }).join('');
     box.querySelectorAll('[data-qcundo]').forEach(function(btn){ btn.addEventListener('click', function(){ qcUndo(btn.dataset.qcundo); }); });
   }
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('[data-qcspot]') : null; if(!b) return;
+    ev.preventDefault();
+    var id = b.getAttribute('data-qcspot'), list = qcLoad(), x = list.filter(function(q){ return q.id === id; })[0]; if(!x) return;
+    var v = window.prompt('Where was this fish caught? (for example: Swim 1, Aqua Paradiso)', x.spot || ''); if(v === null) return;
+    x.spot = v.trim(); qcSave(list); qcRender(); if(typeof renderPlans === 'function') renderPlans();
+  });
   function qcPlanOptions(){
     var sel = document.getElementById('qcPlan'); if(!sel) return;
     var date = document.getElementById('qcDate').value, plans = loadPlans(), keep = sel.value;
@@ -17821,7 +17828,7 @@
     var catches = qcLoad().filter(function(x){ return x.planId === planId && !x.noCount; });
     if(catches.length){
       out += '<div class="techhow"><span class="lbl">Catch log</span></div><ul style="margin:2px 0 6px 18px;padding:0;">' + catches.map(function(x){
-        return '<li>' + escHtml(x.time || '') + ' ' + escHtml(x.rod) + (x.baitLabel ? ', ' + escHtml(x.baitLabel) : '') + (x.tech ? ', ' + escHtml(x.tech) : '') + (x.weight ? ', ' + x.weight + ' g' : '') + (x.count > 1 ? ', ' + x.count + ' fish' : '') + (x.spot ? ' @ ' + escHtml(x.spot) : '') + '</li>';
+        return '<li>' + escHtml(x.time || '') + ' ' + escHtml(x.rod) + (x.baitLabel ? ', ' + escHtml(x.baitLabel) : '') + (x.tech ? ', ' + escHtml(x.tech) : '') + (x.weight ? ', ' + x.weight + ' g' : '') + (x.count > 1 ? ', ' + x.count + ' fish' : '') + (x.spot ? ' @ ' + escHtml(x.spot) : '') + ' <button type="button" class="subtab" data-qcspot="' + x.id + '" style="padding:1px 8px;">' + (x.spot ? 'Edit' : 'Add') + ' location</button></li>';
       }).join('') + '</ul>';
     }
     return out;
