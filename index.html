@@ -19482,6 +19482,9 @@
       var block = blocks[idx];
       var lures = [];
       if(block) block.querySelectorAll('.gpLureCheck:checked').forEach(function(cb){ lures.push(cb.value); });
+      // Plan lines that are not in the lure list (the free-text blocks written into a plan) have no tick box, so keep them as they are
+      var listed = {}; if(block) block.querySelectorAll('.gpLureCheck').forEach(function(cb){ listed[cb.value] = 1; });
+      (s.lures || []).forEach(function(v){ if(!listed[v] && lures.indexOf(v) === -1) lures.push(v); });
       var toTry = [];
       if(block) block.querySelectorAll('.gpTryCheck:checked').forEach(function(cb){ toTry.push(cb.value); });
       var gear = s.gear.map(function(g, gi){
@@ -21619,6 +21622,18 @@
   };
   seedGameplanIfNeeded('b1_focus_2026-12', buildB1FocusSeedPlan());
   seedGameplanIfNeeded('b8_epic_test_v3_2026-12-28', buildB8EpicSeedPlan());
+  // Editing and saving a plan used to drop its free-text block lines (they have no tick box). Put the B8 test day's blocks back if they are gone.
+  function restoreB8BlocksIfMissing(){
+    var plans = loadPlans(), p = plans.filter(function(x){ return x.id === 'b8_epic_test_v3_2026-12-28'; })[0];
+    if(!p || !p.setups) return;
+    var st = p.setups.filter(function(x){ return x.code === 'B8'; })[0]; if(!st) return;
+    if((st.lures || []).some(function(x){ return String(x).indexOf('PART 1') === 0; })) return;
+    st.lures = buildB8EpicSeedPlan().setups[0].lures.slice();
+    savePlans(plans);
+    if(typeof locallyPatchedPlanIds !== 'undefined' && locallyPatchedPlanIds.indexOf(p.id) === -1) locallyPatchedPlanIds.push(p.id);
+    renderPlans();
+  }
+  restoreB8BlocksIfMissing();
   purgeSupersededPlans();
   // One empty B8 rod card for 28 Dec, linked to the B8 Epic Test Day plan, so it is waiting when the app is opened.
   if(!localStorage.getItem('rodSetupDayCardSeed_b8_epic_v1')){
