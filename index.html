@@ -18008,7 +18008,8 @@
       '<label>Weight (g)<input type="number" min="0" data-dcf="weight" data-cid="' + card.id + '" value="' + escAttr(dr.weight) + '" placeholder="g"></label></div>' +
       '<button type="button" class="subtab active" data-dc="add" data-cid="' + card.id + '" style="margin-top:6px;">+ Add fish</button> ' +
       '<button type="button" class="subtab" data-dc="close" data-cid="' + card.id + '" style="margin-top:6px;">Close card</button>' +
-      (f.length ? '' : ' <button type="button" class="subtab" data-dc="del" data-cid="' + card.id + '" style="margin-top:6px;">Delete empty card</button>');
+      (f.length ? '' : ' <button type="button" class="subtab" data-dc="del" data-cid="' + card.id + '" style="margin-top:6px;">Delete empty card</button>') +
+      (dr.msg ? '<div class="tagline" style="margin-top:6px;">' + escHtml(dr.msg) + '</div>' : '');
     return '<div class="card dcCard" data-cid="' + card.id + '">' + head + summary + rows + form + '</div>';
   }
   function dcRender(){
@@ -18032,6 +18033,8 @@
     qcSave(list);
     card.tripDone = true; dcSave(cards);
     dr.count = 1; dr.weight = ''; dr.timeManual = false; dr.time = '';
+    var lureNote = baitKey ? 'counted on the lure too' : (baitLabel ? 'LURE NOT LINKED: pick it from the list as you type so it counts on the lure' : 'no lure picked, so only the rod was counted');
+    dr.msg = 'Saved: ' + count + ' fish on ' + card.rod + ' (rod total ' + e.fish + '), ' + lureNote + '.';
     qcRefresh(card.rod, baitKey);
     dcRender();
   }
