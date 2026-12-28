@@ -18053,6 +18053,11 @@
     var ps = document.getElementById('dcPlan'), plans = loadPlans(), today = document.getElementById('dcDate').value;
     ps.innerHTML = '<option value="">(no game plan)</option>' + plans.map(function(p){ return '<option value="' + p.id + '">' + escHtml(p.date || '') + ' - ' + escHtml(p.name) + '</option>'; }).join('');
     var m = plans.filter(function(p){ return p.date === today; })[0]; if(m) ps.value = m.id;
+    window.__dcRefreshPlans = function(){
+      var cur = ps.value, pl = loadPlans();
+      ps.innerHTML = '<option value="">(no game plan)</option>' + pl.map(function(p){ return '<option value="' + p.id + '">' + escHtml(p.date || '') + ' - ' + escHtml(p.name) + '</option>'; }).join('');
+      ps.value = cur;
+    };
     document.getElementById('dcStart').addEventListener('click', function(){
       var cards = dcLoad();
       cards.push({id:'dc' + Date.now(), rod:sel.value, date:document.getElementById('dcDate').value || today, planId:ps.value || '', spot:document.getElementById('dcSpot').value.trim(), closed:false, tripDone:false, ts:Date.now()});
@@ -19588,6 +19593,7 @@
     var plans = loadPlans();
     if(typeof renderFishTotals === 'function') setTimeout(renderFishTotals, 0);
     document.getElementById('gp_saved').innerHTML = plans.length ? plans.map(planCardHTML).join('') : '<div class="noEmpty">No saved gameplans yet.</div>';
+    if(window.__dcRefreshPlans) window.__dcRefreshPlans();
   }
 
   // One-time seed: adds a pre-built gameplan to Saved Gameplans on first load only.
@@ -21551,6 +21557,31 @@
       notes: []
     };
   };
+  var buildTravelKitSeedPlan = function(){
+    function gearFor(code, extra){
+      var g = (packDefaults[code] || []).map(function(x){ return {text:x, checked:true}; });
+      (extra || []).forEach(function(t){ g.push({text:t, checked:true}); });
+      return g;
+    }
+    var common = [
+      "Take the whole lure and terminal tackle collection, not a short list: the point of the day is to find out what works",
+      "Phone or notebook: start a rod card for each rod you pick up on the Rotation tab and log each fish with its lure, technique, time and weight. Add the spot to the card",
+      "Rain gear: rain is expected until about 8 or 9am"
+    ];
+    return {
+      id: 'travel_kit_test_2026-12-29',
+      name: 'Travel Kit Day (TS1 + TB1, TS2 as the ultralight backup)',
+      date: '2026-12-29',
+      type: 'Day trip',
+      conditions: "The travel kit doubles as the test kit: two all-rounders and an ultralight, with every bait and lure available, to see what works on an unsettled day (rain until about 8 or 9am, weather still unsettled after the cold front and wind). TS1 (Okuma Psycho Stick PS-S-704MHF spinning, Medium-Heavy / Fast, rated 7-21g) has 3 fish logged and TB1 (Okuma Psycho Stick PS-C-704MHF travel baitcaster, Medium-Heavy / Fast, rated 7.09-21.26g with a 9-13g sweet spot) has 1 fish logged, so this gives both some water time. TS2 (Okuma LRF Gen 2 dual-tip, 1-7g) is the ultralight backup. HOW TO RUN IT: no fixed lure list. Slow down and do not force a rod: pick up the rod that suits the water and what the fish are doing, and switch when something is not working. Start with whatever you think will get a bite, then widen out. Log every fish on a rod card with the lure and technique, and log the weather each time it changes. Note which rod and which lures gave bites, and at the end of the day write one line per rod. Nothing here is a result yet; it is all to be tested.",
+      setups: [
+        { code:'TS1', gear:gearFor('TS1', common), f1spool:'floating', lures: [] },
+        { code:'TB1', gear:gearFor('TB1', []), f1spool:'floating', lures: [] },
+        { code:'TS2', gear:gearFor('TS2', []), f1spool:'floating', lures: [] }
+      ],
+      notes: []
+    };
+  };
   removeGameplanIfNeeded('b8_epic_v1_removal_2026-12', 'b8_epic_test_2026-12-28');
   removeGameplanIfNeeded('b8_epic_v2_removal_2026-12', 'b8_epic_test_v2_2026-12-28');
   var buildB2S4FocusSeedPlan = function(){
@@ -21622,6 +21653,7 @@
   };
   seedGameplanIfNeeded('b1_focus_2026-12', buildB1FocusSeedPlan());
   seedGameplanIfNeeded('b8_epic_test_v3_2026-12-28', buildB8EpicSeedPlan());
+  seedGameplanIfNeeded('travel_kit_test_2026-12-29', buildTravelKitSeedPlan());
   // Editing and saving a plan used to drop its free-text block lines (they have no tick box). Put the B8 test day's blocks back if they are gone.
   function restoreB8BlocksIfMissing(){
     var plans = loadPlans(), p = plans.filter(function(x){ return x.id === 'b8_epic_test_v3_2026-12-28'; })[0];
