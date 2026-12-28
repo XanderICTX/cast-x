@@ -694,7 +694,7 @@
     <div>
       <h1>OUTDOOR-<span>X</span></h1>
       <div class="subhead" id="brandSub">Cast-X &middot; Fishing reference &middot; Xander</div>
-      <div class="headerstats">26 rods &middot; 25 reels &middot; 50 combos &middot; updated 27 Dec 2026</div>
+      <div class="headerstats">26 rods &middot; 25 reels &middot; 50 combos &middot; updated 28 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -796,7 +796,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 27 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 28 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -22358,7 +22358,18 @@
       j = p; while(str.charAt(j) === ' ') j++;
       if(str.charAt(j) === '('){
         var e = str.indexOf(')', j);
-        if(e > j){ var inner = str.slice(j + 1, e); if('0123456789'.indexOf(inner.charAt(0)) >= 0 && inner.indexOf('g') > 0) p = e + 1; }
+        if(e > j){
+          var inner = str.slice(j + 1, e), isWt = false;
+          if('0123456789'.indexOf(inner.charAt(0)) >= 0){
+            for(var gi = 1; gi < inner.length; gi++){
+              if(inner.charAt(gi) !== 'g') continue;
+              var pc = inner.charAt(gi - 1), nc = inner.charAt(gi + 1);
+              if(pc === ' ' && gi > 1) pc = inner.charAt(gi - 2);
+              if('0123456789'.indexOf(pc) >= 0 && !/[A-Za-z]/.test(nc)){ isWt = true; break; }
+            }
+          }
+          if(isWt) p = e + 1;
+        }
       }
       return p;
     }
