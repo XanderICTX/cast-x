@@ -21980,7 +21980,43 @@
   };
   seedGameplanIfNeeded('b1_focus_2026-12', buildB1FocusSeedPlan());
   seedGameplanIfNeeded('b8_epic_test_v3_2026-12-28', buildB8EpicSeedPlan());
+  var buildB9FinesseSeedPlan = function(){
+    var g = (packDefaults['B9'] || []).map(function(x){ return {text:x, checked:true}; });
+    g.push({text:"Travel kit (TS1, TB1, TS2) stays in the car as the backup. Leave at the first thunder.", checked:true});
+    return {
+      id: 'b9_finesse_morning_2026-12-30',
+      name: 'B9 Finesse Morning (before the storms)',
+      date: '2026-12-30',
+      type: 'Day trip',
+      conditions: "Finesse morning on B9 (Daiwa Tatula XT 651LFB, Light/Fast, rated 1.77-10.6g, sweet spot 2-8g), planned for a morning before the storms; the owner decides the evening before whether this is Wednesday or only Thursday. Weights below are bare scale weights, and the hook, jighead or sinker adds to them, so keep the total rig under 10.6g. Cover notes from the owner (2026-12-29): the fish were in or near cover and not aggressive in the open, with many 10cm baby bass around. The main B4 and B5 punching, flipping and frogs day is planned for Thursday. Everything here is untested on B9 unless a fish count shows it.",
+      setups: [
+        { code:'B9', gear:g, f1spool:'floating', lures: [
+          "MOVING BAITS",
+          "Zoom Super Fluke Jr (4.22g), Baby Bass or Huckleberry: weightless on a 2/0-3/0 EWG, twitch and glide past shade and overhangs",
+          "McArthy Paddle Tail 3in (3.23g), Olive Pearl or Money: 1/8oz (3.5g) jighead, about 6.7g rigged",
+          "Jackall Yammy Fish 3in (4.67g): weightless #1-1/0 offset, or a 1/16-1/8oz jighead",
+          "Yamamoto Shad Shape Swimmer 3.2in (2.5g), Rainbow Shad: 1/8oz (3.5g) finesse jighead, about 6g rigged (the free-swimming fry size)",
+          "COVER AND BOTTOM PLASTICS",
+          "Itty's SS+ G40 (6.67g), Tilapia (3 bass on TB1 on 29 Dec) or Watermelon Red: weightless 3/0 EWG only. Adding a 1/8oz weight plus the hook goes over B9's 10.6g ceiling",
+          "McArthy Fat Stumpi 4in (6.9g), G/Pumpkin Batfish (1 bass on TS1 on 29 Dec): weightless wacky or weightless Texas",
+          "Zoom Ultravibe Speed Craw 3.5in (6.1g), Junebug or Watermelon Red: pegged 1/8oz bullet, right at the 10.6g ceiling once hooked, so go lighter if it feels heavy",
+          "NED AND FINESSE WORMS",
+          "Z-Man Finesse TRD 2.75in (4.07g), Meat Dog: Ned mushroom head 1/16-1/8oz, about 6-7.6g rigged",
+          "Yamamoto Ned Senko-Floater 3in (4.33g): Ned mushroom head 1/16-1/8oz",
+          "Yamamoto Yamasenko 4in (7.25g), Purple/Emerald, Pearl, Watermelon or Baby Bass: weightless wacky or weightless Texas. The heaviest stick worm that fits B9",
+          "Zoom Double Ringer 4in (6.08g), Watermelon Seed or Red: weightless wacky or Texas",
+          "Berkley Straight Money 5in (3.87g), Watermelon: Neko on a 1/16oz nail weight, or a 1/8oz shaky head",
+          "Tsunami Rattling Stick Bait 4in (4.02g), Clear Glitter or Black Sardine: weightless wacky, light shaky head or Neko",
+          "Quattro Stick 4in (3.72g), Smoke Silver Glitter: Ned head, Neko or weightless wacky",
+          "Yum Dinger 3in (2.78g), any colour: Ned head or a light Neko nail weight",
+          "TOO HEAVY FOR B9: 5in Yamasenko (10.21g) and 4in Fat Senko (9.86g) pass the 10.6g ceiling once hooked. The 5in YUM Dinger (8.15g) only weightless."
+        ]}
+      ],
+      notes: []
+    };
+  };
   seedGameplanIfNeeded('travel_kit_test_2026-12-29', buildTravelKitSeedPlan());
+  seedGameplanIfNeeded('b9_finesse_morning_2026-12-30', buildB9FinesseSeedPlan());
   // Editing and saving a plan used to drop its free-text block lines (they have no tick box). Put the B8 test day's blocks back if they are gone.
   function restoreB8BlocksIfMissing(){
     var plans = loadPlans(), p = plans.filter(function(x){ return x.id === 'b8_epic_test_v3_2026-12-28'; })[0];
