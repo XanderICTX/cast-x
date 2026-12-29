@@ -17048,7 +17048,7 @@
       ['Booyah Pond Magic Spinnerbait Heavy', 10.45, 'spin'], ['Booyah Pond Magic Spinnerbait Light', 6.54, 'spin']
     ];
     function isTrailerItem(it){ return /^Predator 1|jig trailer|chatterbait|spinnerbait|swim jig|bladed jig/i.test(String((it && it.text) || '')); }
-    var SINKERS = [['1/4 oz (7 g)', 7, true], ['1/2 oz (14 g)', 14, true], ['3/4 oz (21 g)', 21, false], ['1 oz (28 g)', 28, false]];
+    var SINKERS = [['1/4 oz (7 g)', 7, true], ['1/2 oz (14 g)', 14, true], ['3/4 oz (21 g)', 21, true], ['1 oz (28 g)', 28, false], ['1 1/2 oz (42 g)', 42, true], ['2 oz (57 g)', 57, true]];
     function isSinkerItem(it){ var t = String((it && it.text) || ''); return !isTrailerItem(it) && /punch|flip|heavy|texas|stop-limited|free rig|pitch/i.test(t) && !(/weightless/i.test(t) && !/punch|flip|heavy|stop-limited|free rig/i.test(t)); }
     function sinkerOf(it){ if(!it || !it.sinker) return null; for(var i = 0; i < SINKERS.length; i++){ if(String(SINKERS[i][1]) === String(it.sinker)) return SINKERS[i]; } return null; }
     function jigOf(it){ if(!it || !it.jig) return null; for(var i = 0; i < P1_JIGS.length; i++){ if(P1_JIGS[i][0] === it.jig) return P1_JIGS[i]; } return null; }
