@@ -22051,7 +22051,100 @@
     };
   };
   seedGameplanIfNeeded('travel_kit_test_2026-12-29', buildTravelKitSeedPlan());
+  var buildB1FinesseSeedPlan = function(){
+    var g = (packDefaults['B1'] || []).map(function(x){ return {text:x, checked:true}; });
+    g.push({text:"Travel kit (TS1, TB1, TS2) stays in the car as the backup. Leave at the first thunder.", checked:true});
+    return {
+      id: 'b1_finesse_cover_test_2026-12',
+      name: 'B1 Finesse and Cover Test (to fish on another day)',
+      date: '',
+      type: 'Day trip',
+      conditions: "A test day for B1 (Shimano Zodias 167M-S/2 with the Abu Garcia Zenon MG7-L, Medium, extra-fast tip), so this rod does not get forgotten. The owner's last test: it casts from under 4g up to 14.6g perfectly. The app rates it 4-15g. B1 is the finesse pitching and skipping rod: skip and pitch weightless and light-weighted baits under overhangs and into pockets, and compare how it feels against B9 on the same baits. Everything here is untested on B1 unless a fish count shows it.",
+      setups: [
+        { code:'B1', gear:g, f1spool:'floating', lures: [
+          "HOW TO READ THIS: totals are the bait's scale weight plus the head, weight and hook (3/0 EWG 0.77g, 2/0 EWG 0.45g, both weighed 2026-12-24; jigheads include their hook). B1 is rated 4-15g in the app, and in the owner's last test it cast under 4g up to 14.6g perfectly. The weights below are the same finesse rigs as the B9 plan plus the heavier rigs B1 can carry.",
+          "SOFT PLASTICS, ONE RIG PER LINE",
+          "Zoom Super Fluke Jr (4.22g), 2/0 EWG, no weight: 4.7g",
+          "Zoom Super Fluke Jr, 3/0 EWG, no weight: 5.0g",
+          "McArthy Paddle Tail 3in (3.23g), 1/8oz (3.5g) jighead: 6.7g",
+          "Jackall Yammy Fish 3in (4.67g), #1-1/0 offset, no weight: about 5g (hook weight not recorded)",
+          "Jackall Yammy Fish, 1/16oz (1.8g) jighead: 6.5g",
+          "Jackall Yammy Fish, 1/8oz jighead: 8.2g",
+          "Yamamoto Shad Shape Swimmer 3.2in (2.5g), 1/8oz finesse jighead: 6.0g",
+          "Yamamoto Shad Shape Swimmer, 1/16-3/32oz jighead: 4.3-5.2g",
+          "Yamamoto Shad Shape Swimmer, 1/8oz underspin: 6.0g or more (underspin pack not weighed yet)",
+          "Itty's SS+ G40 (6.67g), 3/0 EWG, no weight: 7.4g",
+          "Itty's SS+ G40, 3/0 EWG, 1/16oz Drop-It tungsten: 9.2g",
+          "McArthy Fat Stumpi 4in (6.9g), weightless wacky: about 7.2g",
+          "McArthy Fat Stumpi 4in, 3/0 EWG, no weight: 7.7g",
+          "Zoom Ultravibe Speed Craw 3.5in (6.1g), 3/0 EWG, 1/16oz Drop-It pegged: 8.7g",
+          "Zoom Ultravibe Speed Craw, 3/0 EWG, no weight: 6.9g",
+          "Z-Man Finesse TRD 2.75in (4.07g), 1/8oz Ned head: 7.6g",
+          "Z-Man Finesse TRD, 1/16oz Ned head: 5.9g",
+          "Yamamoto Ned Senko-Floater 3in (4.33g), 1/8oz Ned head: 7.8g",
+          "Yamamoto Ned Senko-Floater, 1/16oz Ned head: 6.1g",
+          "Quattro Stick 4in (3.72g), 1/16oz Ned head: 5.5g",
+          "Quattro Stick, 1/8oz Ned head: 7.2g",
+          "Yum Dinger 3in (2.78g), 1/8oz Ned head: 6.3g",
+          "Yum Dinger 3in, 1/16oz Ned head: 4.6g",
+          "Berkley Straight Money 5in (3.87g), 1/8oz shaky head: 7.4g",
+          "Berkley Straight Money 5in, Neko, 1/16oz nail weight: about 5.7-6g",
+          "Tsunami Rattling Stick 4in (4.02g), 1/8oz shaky head: 7.5g",
+          "Tsunami Rattling Stick 4in, weightless wacky: 4.3-4.8g",
+          "Zoom Double Ringer 4in (6.08g), 3/0 EWG, no weight: 6.9g",
+          "Zoom Double Ringer 4in, 3/0 EWG, 1/16oz Drop-It: 8.7g",
+          "Yamamoto Yamasenko 4in (7.25g), weightless wacky: about 7.6g",
+          "Yamamoto Yamasenko 4in, 3/0 EWG, no weight: 8.0g",
+          "HEAVIER RIGS THAT SUIT B1 (it cast under 4g up to 14.6g perfectly in the last test)",
+          "Yamamoto Yamasenko 5in (10.21g), 3/0 EWG, no weight: 11.0g",
+          "Yamamoto Fat Senko 4in (9.86g), 3/0 EWG, no weight: 10.6g",
+          "YUM Dinger 5in (8.15g), 3/0 EWG, no weight: 8.9g",
+          "McArthy Fat Stumpi 5in (12.3g), 3/0 EWG, no weight: 13.1g",
+          "McArthy Fat Stumpi 4in (6.9g), 3/0 EWG, 1/16oz Drop-It: 9.5g",
+          "McArthy Tiddler 5in (8.4g), 3/0 EWG, no weight: 9.2g",
+          "YUM Christie Critter 4.5in (9.15g), 3/0 EWG, no weight: 9.9g",
+          "Berkley Havoc Hawk Hawg 5in (9.49g), 3/0 EWG, no weight: 10.3g",
+          "Berkley Havoc Devil Spear 4in (10.82g), 3/0 EWG, no weight: 11.6g",
+          "Berkley Critter Hawg 4in (7.97g), 3/0 EWG, no weight: 8.7g",
+          "Itty's G60 (9.1g), 3/0 EWG, no weight: 9.9g",
+          "Zoom Super Fluke (8.14g), 3/0 EWG, no weight: 8.9g",
+          "Zoom Super Speed Craw 3.5in (8.5g), 3/0 EWG, no weight: 9.3g",
+          "Zoom Ultravibe Speed Craw 3.5in (6.1g), 3/0 EWG, 1/4oz (7.09g) bullet: 14.0g",
+          "Itty's Urchin Green (6.36g), BKK Heavy Cover 2/0 (1.27g), no weight: 7.6g",
+          "TERMINAL TACKLE",
+          "Weedless worm hooks: EWG 1/0 (0.375g), 2/0 (0.45g), 3/0 (0.77g); Daichi 1/0-2/0 (0.61g); BKK Heavy Cover Flipping hooks 1/0 (0.89g), 2/0 (1.27g); Owner Sniper Finesse Weedless #2",
+          "Wacky and Neko hooks: Eagle Claw weedless wacky small (0.245g), medium (0.36g), large (0.47g); Mustad Weedless Wacky (0.35g); BKK Weedless Wacky #1 (0.29g); Varivas Mosquito Heavy Guard 1/0, #1 and 0; VMC Crossover O-rings",
+          "Heads: Deep Blue Mushroom Wide Gap Ned heads (2.5g); Eagle Claw Weedless Finesse Jig 1/16oz (1.8g); Eagle Claw Weedless Wacky Jig 1/16oz (1.8g) and 3/16oz (5.3g); VMC Rise-R 1/16oz (1.8g); Owner Ultrahead 1/8oz (3.5g) on a 4/0",
+          "Weights: Drop-It tungsten 1/16oz (1.8g) and 1/32oz (about 0.9g), 1/4oz (7g) bullet weights, nail and insert weights, and line stops",
+          "HARD BAITS AND JIGS (scale weights include the hooks; all within B1's tested range, untested on B1 unless noted)",
+          "Buzzbait: Booyah Pond Magic Buzz, Fire Bug (8.82g)",
+          "Crankbait: Rapala X-Light Crank 03 (4.15g); Kingfisher Crank Bait (Blue/Gold) (4.68g); Kingfisher Rattling Crank Bait (Fire Tiger) (6.74g); Sensation Mini Trap (4cm, Baby Bass) (9.82g)",
+          "Feathered Micro Lure: Kingfisher Feathered Lure (Silver/Red) (5.89g)",
+          "Inline Spinner: DAM Effzett Spinner No.2 (4.19g); Kingfisher Spinner (Gold) (4.46g); Sensation Rotary Spinner No.2 (5.02g); DAM Effzett Spinner No.3 (5.69g)",
+          "Jerkbait: Kingfisher Jerkbait (Orange/Tiger) (8.4g); Bass Hunter Twitch Minnow (9.09g); Kingfisher Jerkbait (Yellow/Red Flame, floating) (11.54g)",
+          "Jerkbait / Minnow: Shimano Bantam 85 AR-C (5.9g)",
+          "Jig: Keitech Tungsten Jig (1/4oz (7.09g), Blue/Black/Purple) (7.61g)",
+          "Lipless Crankbait: Berkley Warpig Lipless Crank (Orange/Brown) (11.95g); Kingfisher Lipless Crank (Gold) (13.37g)",
+          "Metal VIB: Kingfisher Metal VIB (Rainbow) (5.74g)",
+          "Pencil: Kingfisher Pencil (Red Head/Silver) (5.13g)",
+          "Sinking Minnow: Rapala CountDown CD-05 (Brook Trout) (4.63g)",
+          "Sinking Stickbait: Kingfisher Stickbait Sinking (Pink/Orange) (6.81g)",
+          "Skirted Jig: Bass Hunter Tungsten Flip Jig (3/8oz (10.6g), Peanut Butter & Jelly) (9.76g)",
+          "Spinnerbait: Sensation Locust Spinner (Fire Tiger) (6.42g); Sensation Locust Spinner (Ricket) (6.46g); Sensation Locust Spinner (Gold) (6.48g); Sensation Locust Spinner (Perch) (6.52g); Booyah Pond Magic Spinnerbait (Light) (6.54g); Booyah Pond Magic Spinnerbait (Heavy) (10.45g)",
+          "Spoon: Kingfisher Spoon (Chrome) (5.11g)",
+          "Squarebill Crankbait: Berkley SquareBull (Yellow Perch) (12.16g)",
+          "Suspending Jerkbait: Penex Patrician Jerkbait 7.5cm (4.48g); Penex Patrician 95 Jerkbait (6.4g)",
+          "Topwater Frog: Kingfisher Soft Frog (Brown) (4.97g); Kingfisher Soft Frog (Dark Green) (5.2g); Kingfisher Frog (Bright Green) (11.24g); Sensation Hollow Frog (Bullfrog) (13.57g)",
+          "Topwater Popper: Sensation Mini Pop (7cm, Baby Bass) (7.09g); Kingfisher Popper (Red Head/Silver) (12.44g); Megabass Popmax, #1 GG Bass (13.56g); Sensation Monster Pop 68 (13.94g)",
+          "Topwater Walking Bait: Sensation Torque (8cm, Baby Bass) (13.03g)",
+          "Walking Stickbait: Kingfisher Stickbait (8.71g)"
+        ]}
+      ],
+      notes: []
+    };
+  };
   seedGameplanIfNeeded('b9_finesse_morning_2026-12-30', buildB9FinesseSeedPlan());
+  seedGameplanIfNeeded('b1_finesse_cover_test_2026-12', buildB1FinesseSeedPlan());
   // Editing and saving a plan used to drop its free-text block lines (they have no tick box). Put the B8 test day's blocks back if they are gone.
   function restoreB8BlocksIfMissing(){
     var plans = loadPlans(), p = plans.filter(function(x){ return x.id === 'b8_epic_test_v3_2026-12-28'; })[0];
