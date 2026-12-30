@@ -22204,6 +22204,45 @@
     renderPlans();
   }
   patchTripPlansIfNeeded();
+  // One-time (2026-12-30): adds the big-fish flipping rigs to the owner's saved B4 + B5 Punching/flipping/pitching plan, matched by name.
+  // Weights are scale weights from the app plus a 5/0 or 3/0 BKK Heavy Cover hook (1.775g) and a pegged tungsten weight.
+  function patchBigFishPlanIfNeeded(){
+    var FLAG = 'rodSetupPlanPatch_bigfish_flip_v1';
+    if(localStorage.getItem(FLAG)) return;
+    var plans = loadPlans();
+    var plan = plans.filter(function(p){ return String(p.name || '').toLowerCase().indexOf('punching/flipping/pitching') !== -1 && (p.setups || []).some(function(x){ return x.code === 'B4'; }); })[0];
+    if(!plan) return;
+    var RIGS = [
+      'BIG FISH FLIPPING RIGS (one per line: bait + hook + pegged tungsten weight = total; both rods are rated for all of these)',
+      'TIGHT MATS, REEDS AND HEAVY BRUSH',
+      'Yamamoto Yama Craw 4in, Watermelon Red (10g), BKK 5/0 Heavy Cover, 1/2oz (14g) tungsten: 25.8g total',
+      'Yamamoto Yama Craw 4in, 5/0 Heavy Cover, 3/4oz (21g) tungsten: 32.8g total',
+      "Itty's G60 (9.10g), 5/0 Heavy Cover, 1/2oz (14g) tungsten: 24.9g total",
+      "Itty's SS+ G40 (6.67g), 5/0 Heavy Cover, 1/2oz (14g) tungsten: 22.4g total, or 3/4oz (21g): 29.4g",
+      'LAYDOWNS, TIMBER AND SHADE POCKETS',
+      'Berkley Havoc Hawk Hawg 5in, Green Pumpkin Blue (9.49g), 5/0 Heavy Cover, 1/2oz (14g) tungsten: 25.3g total, or 3/4oz (21g): 32.3g',
+      'Berkley MaxScent Critter Hawg 4in, Green Pumpkin Magic (7.97g), 5/0 Heavy Cover, 1/2oz (14g) tungsten: 23.7g total, or 3/4oz (21g): 30.7g',
+      'Geecrack Bellows Gill 3.8in, Green Pumpkin Chartreuse (16.06g), 3/0 Heavy Cover (1.775g), 1/4oz (7g) tungsten: 24.9g total, a slower glide for a bluegill-style fall'
+    ];
+    ['B4', 'B5'].forEach(function(code){
+      var st = (plan.setups || []).filter(function(x){ return x.code === code; })[0];
+      if(!st) return;
+      st.lures = st.lures || [];
+      RIGS.forEach(function(t){ if(st.lures.indexOf(t) === -1) st.lures.push(t); });
+    });
+    var b4 = (plan.setups || []).filter(function(x){ return x.code === 'B4'; })[0];
+    var tk = 'Travel kit (TS1, TB1, TS2) stays in the car as the backup. Leave at the first thunder.';
+    if(b4){ b4.gear = b4.gear || []; if(!b4.gear.some(function(g){ return g.text === tk; })) b4.gear.push({text:tk, checked:true}); }
+    plan.notes = plan.notes || [];
+    if(!plan.notes.some(function(n){ return n.id === 'note_flip_tips_2026-12-30'; })){
+      plan.notes.unshift({id:'note_flip_tips_2026-12-30', text:'FLIPPING TIPS (general practice, not tested yet): let the first fall do the work. Pitch quietly into the darkest shade pocket or thickest reed edge on a semi-slack line so the bait falls straight down, because most big flipping bites come as it hits bottom or within 2-3 seconds of the pause. If there is no bite after two short hops and a 3 second pause, reel in and pitch to the next target: hitting many good pockets beats dragging a heavy rig across open bottom. Owner observation 2026-12-29: the fish were in or near cover and not aggressive in open water, and this plan targets the bigger fish.'});
+    }
+    localStorage.setItem(FLAG, '1');
+    savePlans(plans);
+    if(typeof locallyPatchedPlanIds !== 'undefined') locallyPatchedPlanIds.push(plan.id);
+  }
+  patchBigFishPlanIfNeeded();
+
   if(typeof renderFishTotals === 'function') renderFishTotals();
   setTimeout(function(){ if(typeof renderFishTotals === 'function') renderFishTotals(); }, 0);
   seedGameplanIfNeeded('xfactor_2026-08-10', buildXFactorSeedPlan());
