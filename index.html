@@ -701,7 +701,7 @@
     <div>
       <h1>OUTDOOR-<span>X</span></h1>
       <div class="subhead" id="brandSub">Cast-X &middot; Fishing reference &middot; Xander</div>
-      <div class="headerstats">26 rods &middot; 25 reels &middot; 50 combos &middot; updated 29 Dec 2026</div>
+      <div class="headerstats">26 rods &middot; 25 reels &middot; 50 combos &middot; updated 30 Dec 2026</div>
     </div>
     <span class="cloudSyncStatus" id="cloudSyncStatus"></span>
     <button class="cloudSignInBtn" id="cloudSignInBtn" type="button" title="Sign in with Microsoft to sync this app's data (gameplans, notes, checklists, catches) to your OneDrive — keeps every device signed in to the same account up to date automatically.">Sign in to sync</button>
@@ -803,7 +803,7 @@
       <div style="font-size:.78em;color:var(--text-dim);margin-top:2px;">Watchlist Items</div>
     </div>
       </div>
-      <div class="tagline" style="margin-top:10px;">Generated 29 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
+      <div class="tagline" style="margin-top:10px;">Generated 30 Dec 2026. Rotation alerts below reflect trips/catches logged on this device.</div>
     </div>
     <div class="sectiontitle">Rod &amp; Reel Lineup</div>
     <details class="card" open><summary>Spinning &amp; baitcasters, light to heavy, with codes and specs</summary>
@@ -18101,9 +18101,18 @@
   function qcBuildBaits(){
     var dl = document.getElementById('qcBaitList'); if(!dl) return;
     var seen = {}; var html = '';
-    document.querySelectorAll('.catchBtn[data-catchkey]').forEach(function(b){
+    // Prefer the lure cards (clean name) over tackle-box table rows, whose text starts with the cell label (e.g. "Row 2, item 4").
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.catchBtn[data-catchkey]'));
+    btns.sort(function(x, y){ return (y.closest('.photoitem') ? 1 : 0) - (x.closest('.photoitem') ? 1 : 0); });
+    btns.forEach(function(b){
       var key = b.dataset.catchkey; if(seen[key]) return; seen[key] = 1;
       var host = b.closest('.photoitem, tr'); if(!host) return;
+      if(host.tagName === 'TR'){
+        // table row: the first cell is the box position ("Row 2, item 4"), so use the name cell only
+        var tds = Array.prototype.slice.call(host.querySelectorAll('td')).filter(function(td, i){ return i > 0 && !td.classList.contains('tblActionsCell'); });
+        var nameTd = tds.sort(function(x, y){ return (y.textContent || '').length - (x.textContent || '').length; })[0];
+        if(nameTd) host = nameTd;
+      }
       var txt = (host.innerText || host.textContent || '').replace(/\s+/g, ' ').replace(/[\u{1F41F}\u2713\u2715\u270E]/gu, '').trim();
       var label = txt.split(' \u2014 ')[0].slice(0, 90).trim();
       if(!label || qcBaitMap[label]) return;
