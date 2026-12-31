@@ -489,6 +489,24 @@
     .subtabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
     .subtabs::-webkit-scrollbar{display:none;}
     .subtab{padding:9px 13px;font-size:11.5px;flex-shrink:0;}
+    /* Compact phone header (owner, 2026-12-31): logo, title and sync status on one slim row, no subtitle or stats line,
+       the header scrolls away so only the search bar and tab row stay stuck, and both pill rows are a single swipeable line. */
+    header{padding:6px 10px 6px;box-shadow:none;}
+    .brandrow{margin-bottom:6px;gap:8px;flex-wrap:nowrap;}
+    .brandmark{height:30px;max-width:34px;}
+    .brandrow h1{font-size:13px;white-space:nowrap;letter-spacing:.8px;}
+    .brandrow .subhead, .brandrow .headerstats{display:none;}
+    .cloudSyncStatus{font-size:10px;padding:3px 8px;max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;}
+    .cloudSignInBtn, .editModeBtn{font-size:10px;padding:5px 8px;white-space:nowrap;}
+    .searchbar input{padding:7px 10px;font-size:14px;}
+    #topbar{top:calc(-1 * var(--hdr-h, 0px));}
+    .tabs{padding:5px 8px 0;}
+    .tab{padding:8px 11px;font-size:11px;}
+    .subtabs{padding-bottom:8px;}
+    .subtab{padding:6px 11px;font-size:11px;}
+    .quicknav{top:calc(var(--topbar-h, 54px) - var(--hdr-h, 0px));flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:5px 2px;margin:0 0 8px;}
+    .quicknav::-webkit-scrollbar{display:none;}
+    .quicknav a{padding:5px 11px;font-size:10.5px;white-space:nowrap;}
     .specrow, .bulletrow{font-size:13.5px;padding-right:66px;}
     table.tbl{font-size:12.5px;}
     table.tbl th{font-size:10.5px;padding:8px 8px;}
@@ -18692,8 +18710,11 @@
     var tb = document.getElementById('topbar');
     if(!tb) return;
     document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px');
+    var hd = tb.querySelector('header');
+    document.documentElement.style.setProperty('--hdr-h', (hd ? hd.offsetHeight : 0) + 'px');
   }
   window.addEventListener('resize', syncTopbarHeightVar);
+  if(window.ResizeObserver){ var hdEl = document.querySelector('#topbar header'); if(hdEl) new ResizeObserver(syncTopbarHeightVar).observe(hdEl); }
 
   // ---------------- IMAGE OVERRIDES ----------------
   var IMG_KEY = 'rodSetupImageOverrides';
